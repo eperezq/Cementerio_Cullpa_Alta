@@ -1,1 +1,1233 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Esperanza Eterna — Sistema de Gestión de Camposanto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand-color: #1B4D3E;
+      --accent-color: #C5A059;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F6F5;
+      color: #1F2937;
+    }
+    .font-serif-title {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* ==================== ESTILOS ARQUITECTÓNICOS DEL PABELLÓN ==================== */
+    .pabellon-techo {
+      height: 18px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #B45331 0px,
+          #B45331 14px,
+          #8E3B1E 14px,
+          #8E3B1E 18px,
+          #D06B47 18px,
+          #D06B47 22px
+        );
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      border-bottom: 3px solid #6E2C15;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.25);
+    }
+    .pabellon-cornisa {
+      height: 12px;
+      background: linear-gradient(180deg, #E5E7EB 0%, #D1D5DB 100%);
+      border-left: 2px solid #9CA3AF;
+      border-right: 2px solid #9CA3AF;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.18);
+    }
+    .pabellon-estructura {
+      background: #CBD5E1;
+      border-left: 4px solid #94A3B8;
+      border-right: 4px solid #94A3B8;
+      padding: 6px;
+    }
+    .pabellon-vereda {
+      height: 14px;
+      background: linear-gradient(180deg, #E2E8F0 0%, #94A3B8 100%);
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 4px;
+      border-top: 2px solid #FFFFFF;
+    }
+
+    /* Huecos de nichos con profundidad 3D */
+    .nicho-hueco {
+      border-radius: 3px;
+      border: 2px solid #F8FAFC;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .nicho-disponible {
+      background: linear-gradient(145deg, #0F172A 0%, #1E293B 55%, #334155 100%);
+      color: #F8FAFC;
+      box-shadow: inset 4px 4px 10px rgba(0,0,0,0.75), inset -2px -2px 4px rgba(255,255,255,0.08);
+    }
+    .nicho-disponible:hover {
+      box-shadow: inset 2px 2px 6px rgba(0,0,0,0.6), 0 0 0 2px #10B981;
+    }
+    .nicho-reservado {
+      background: linear-gradient(145deg, #78350F 0%, #B45309 65%, #D97706 100%);
+      color: #FFFBEB;
+      box-shadow: inset 3px 3px 8px rgba(0,0,0,0.4);
+    }
+    .nicho-ocupado {
+      background: linear-gradient(160deg, #E2E8F0 0%, #CBD5E1 100%);
+      color: #475569;
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,0.9), inset -2px -2px 4px rgba(100,116,139,0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra de Modo Demostración -->
+  <div class="bg-slate-900 text-slate-200 text-xs py-2 px-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span class="font-medium">Modo Demostración:</span>
+      <span id="role-badge" class="px-2 py-0.5 rounded bg-slate-700 text-white font-semibold">Visitante</span>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <button onclick="setRole('visitante')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 transition text-[11px]">Visitante</button>
+      <button onclick="setRole('cliente')" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 transition text-[11px]">Socio / Cliente</button>
+      <button onclick="setRole('empleado')" class="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-600 transition text-[11px]">Empleado</button>
+      <button onclick="setRole('admin')" class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 transition text-[11px] font-semibold">Administrador</button>
+    </div>
+  </div>
+
+  <!-- Encabezado / Navegación -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white font-serif-title font-bold text-lg shadow-sm" style="background-color: var(--brand-color);">
+          E
+        </div>
+        <div>
+          <h1 id="site-title" class="font-serif-title font-bold text-base sm:text-lg leading-tight text-gray-900">Esperanza Eterna</h1>
+          <p class="text-[10px] sm:text-xs text-gray-500 tracking-wide uppercase">Camposanto Ecológico</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="switchTab('inicio')" data-tab="inicio" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-gray-100 text-gray-900">Inicio</button>
+        <button onclick="switchTab('mapa')" data-tab="mapa" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-gray-600 hover:bg-gray-100">Mapa de Nichos</button>
+        <button onclick="switchTab('mis-espacios')" id="nav-mis-espacios" data-tab="mis-espacios" class="hidden nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-gray-600 hover:bg-gray-100">Mis Espacios</button>
+        <button onclick="switchTab('pedidos')" id="nav-pedidos" data-tab="pedidos" class="hidden nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-sky-800 bg-sky-50 hover:bg-sky-100 flex items-center gap-1.5">
+          Pedidos
+          <span id="pedidos-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-red-600 text-white leading-none">0</span>
+        </button>
+        <button onclick="switchTab('admin')" id="nav-admin" data-tab="admin" class="hidden nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-amber-800 bg-amber-100 hover:bg-amber-200">Panel Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- ==================== SECCIÓN 1: INICIO ==================== -->
+    <section id="tab-inicio" class="tab-section space-y-6">
+      <div class="rounded-2xl overflow-hidden shadow-md text-white p-6 sm:p-10 relative" style="background: linear-gradient(125deg, var(--brand-color) 0%, #0F2921 100%);">
+        <div class="max-w-2xl space-y-4">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white/15 backdrop-blur-sm">
+            Tranquilidad y respaldo para tu familia
+          </span>
+          <h2 id="hero-title" class="font-serif-title text-2xl sm:text-4xl font-bold leading-tight">
+            Un lugar de paz para honrar a quienes amas
+          </h2>
+          <p id="hero-subtitle" class="text-sm sm:text-base text-white/85">
+            Explora nuestro mapa interactivo de pabellones, consulta disponibilidad en tiempo real y reserva nichos o mausoleos desde cualquier dispositivo.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="switchTab('mapa')" class="px-5 py-2.5 rounded-xl font-semibold text-sm text-gray-900 bg-white hover:bg-gray-100 shadow transition">
+              Explorar Mapa de Nichos
+            </button>
+            <a id="hero-phone-link" href="tel:016449366" class="px-5 py-2.5 rounded-xl font-semibold text-sm text-white border border-white/40 hover:bg-white/10 transition">
+              Llamar: <span id="site-phone">(01) 644-9366</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Resumen -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-xs text-gray-500">Pabellones Activos</p>
+          <p id="stat-pabellones" class="text-2xl font-bold text-gray-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-xs text-gray-500">Total Espacios</p>
+          <p id="stat-total" class="text-2xl font-bold text-gray-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-xs text-gray-500">Disponibles</p>
+          <p id="stat-disponibles" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-xs text-gray-500">Reservados / Ocupados</p>
+          <p id="stat-ocupados" class="text-2xl font-bold text-slate-700 mt-1">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 2: MAPA DE NICHOS ==================== -->
+    <section id="tab-mapa" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-gray-900">Mapa Interactivo de Pabellones</h2>
+            <p class="text-xs sm:text-sm text-gray-500">Fila <strong>A</strong> en la base (inferior). Los nichos se ordenan de izquierda a derecha.</p>
+          </div>
+          <!-- Filtros -->
+          <div class="flex flex-wrap gap-2">
+            <select id="filter-status" onchange="renderMap()" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="ALL">Todos los estados</option>
+              <option value="disponible">Solo Disponibles</option>
+              <option value="reservado">Reservados</option>
+              <option value="ocupado">Ocupados</option>
+            </select>
+            <select id="filter-type" onchange="renderMap()" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="ALL">Todos los tipos</option>
+              <option value="Nicho">Nicho</option>
+              <option value="Mausoleo">Mausoleo</option>
+              <option value="Columbario">Columbario</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pestañas de Pabellones -->
+        <div id="zone-tabs" class="flex flex-wrap gap-2 pb-1">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <!-- Leyenda -->
+        <div class="flex flex-wrap items-center gap-4 text-xs text-gray-600 border-t border-gray-100 pt-3">
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900 inline-block"></span> Disponible</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-600 inline-block"></span> Reservado</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-300 inline-block"></span> Ocupado</div>
+          <span class="text-gray-400 sm:ml-auto">↔ Desliza horizontalmente si una fila excede el ancho</span>
+        </div>
+      </div>
+
+      <!-- Grid: Pabellón + Panel de Detalle -->
+      <div class="grid lg:grid-cols-3 gap-5 items-start">
+        <!-- Pabellón -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-3 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="current-zone-label" class="font-bold text-sm sm:text-base uppercase tracking-wide text-gray-700">Pabellón Santa Isabel</h3>
+            <span class="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">Vista Frontal</span>
+          </div>
+
+          <!-- Estructura Realista del Pabellón (Techo de Tejas + Concreto + Vereda) -->
+          <div class="w-full pb-2 overflow-x-auto">
+            <div class="min-w-max">
+              <div class="pabellon-techo"></div>
+              <div class="pabellon-cornisa"></div>
+              <div class="pabellon-estructura">
+                <div id="map-grid" class="flex flex-col gap-1">
+                  <!-- Renderizado dinámicamente -->
+                </div>
+              </div>
+              <div class="pabellon-vereda"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel de Detalle del Nicho Seleccionado -->
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <!-- Imagen superior del nicho -->
+          <div id="detail-image-box" class="relative h-44 sm:h-52 bg-white flex items-center justify-center overflow-hidden border-b border-gray-200 p-1">
+            <img id="detail-img" src="" alt="Vista del nicho" class="hidden w-full h-full object-contain bg-white" />
+            <div id="detail-img-placeholder" class="text-center px-4 text-gray-400">
+              <p class="text-2xl mb-1">🏛️</p>
+              <p class="text-xs">Sin imagen asignada</p>
+            </div>
+            <div id="detail-photo-actions" class="hidden absolute bottom-2 right-2 flex items-center gap-1.5">
+              <button type="button" id="detail-delete-img-btn" onclick="handleDeleteDetailImage()" class="hidden bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">
+                🗑️ Eliminar
+              </button>
+              <label class="cursor-pointer bg-slate-900/85 hover:bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">
+                📷 Cambiar foto
+                <input type="file" id="detail-image-input" accept="image/*" onchange="handleDetailImageUpload(event)" class="hidden">
+              </label>
+            </div>
+          </div>
+
+          <div id="nicho-detail-content" class="p-4 sm:p-5">
+            <div class="text-center py-6 text-gray-400 text-sm">
+              Selecciona un nicho en el mapa para ver su información, precio y fotografía.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 3: MIS ESPACIOS (CLIENTE) ==================== -->
+    <section id="tab-mis-espacios" class="tab-section hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+        <h2 class="font-serif-title text-xl font-bold text-gray-900">Mis Espacios Adquiridos / Reservados</h2>
+        <p class="text-xs sm:text-sm text-gray-500 mt-1">Aquí puedes consultar los nichos y mausoleos asociados a tu cuenta.</p>
+        <div id="my-nichos-list" class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 3.5: PEDIDOS Y RESERVAS (24H) ==================== -->
+    <section id="tab-pedidos" class="tab-section hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif-title text-xl font-bold text-gray-900">Pedidos y Reservas (Vigencia 24h)</h2>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">Revisa los datos de quien reservó, el tiempo restante y completa el pago para marcar el nicho como ocupado.</p>
+          </div>
+          <button onclick="checkExpiredReservations(true)" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-medium text-gray-700 transition">
+            🔄 Actualizar tiempos
+          </button>
+        </div>
+        <div id="pedidos-list" class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 4: PANEL ADMIN ==================== -->
+    <section id="tab-admin" class="tab-section hidden space-y-6">
+      <!-- 1. Diseño y Contenido -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+        <h2 class="font-serif-title text-xl font-bold text-gray-900">1. Diseño y Contenido de la Página</h2>
+        <form onsubmit="handleSaveSiteConfig(event)" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Nombre del Camposanto</label>
+            <input type="text" id="cfg-title" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Teléfono de Contacto</label>
+            <input type="text" id="cfg-phone" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Color Principal</label>
+            <input type="color" id="cfg-color" class="w-full h-10 rounded-lg border border-gray-300 cursor-pointer p-1">
+          </div>
+          <button type="submit" class="w-full px-4 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
+            Guardar Diseño
+          </button>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <label class="block text-xs font-medium text-gray-600 mb-1">Aviso Superior (Banner)</label>
+            <input type="text" id="cfg-announcement" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+          </div>
+        </form>
+      </div>
+
+      <!-- 2. Gestionar Pabellones -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+        <h2 class="font-serif-title text-xl font-bold text-gray-900">2. Gestionar Pabellones / Zonas</h2>
+        <form onsubmit="handleAddPabellon(event)" class="grid sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-7">
+            <label class="block text-xs font-medium text-gray-600 mb-1">Nombre del Pabellón *</label>
+            <input type="text" id="new-pabellon-name" required placeholder="Ej: Pabellón San Pedro" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-gray-600 mb-1">N° de filas *</label>
+            <input type="number" id="new-pabellon-rows" required min="1" max="10" value="4" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+          </div>
+          <div class="sm:col-span-3">
+            <button type="submit" class="w-full px-5 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
+              + Crear Pabellón
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 3. Agregar Nicho / Mausoleo -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+        <div>
+          <h2 class="font-serif-title text-xl font-bold text-gray-900">3. Agregar Nuevo Nicho / Mausoleo</h2>
+          <p class="text-xs text-gray-500">El código se autogenera con la primera letra del pabellón, la fila (A = abajo) y el número correlativo.</p>
+        </div>
+        <form id="add-nicho-form" onsubmit="handleAddNicho(event)" class="grid sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Pabellón / Zona *</label>
+            <select id="new-zone" onchange="updateSuggestedCode()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+              <!-- Se llena dinámicamente -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Fila (A = abajo) *</label>
+            <select id="new-level" onchange="updateSuggestedCode()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+              <option value="A">Fila A (Inferior / Base)</option>
+              <option value="B">Fila B (Nivel 2)</option>
+              <option value="C">Fila C (Nivel 3)</option>
+              <option value="D">Fila D (Nivel 4)</option>
+              <option value="E">Fila E (Nivel 5)</option>
+              <option value="F">Fila F (Nivel 6)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Código (Automático) *</label>
+            <input type="text" id="new-code" required placeholder="Ej: P-A1" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-gray-50 font-semibold focus:ring-2 focus:ring-emerald-600 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Tipo *</label>
+            <select id="new-type" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+              <option value="Nicho">Nicho</option>
+              <option value="Mausoleo">Mausoleo</option>
+              <option value="Columbario">Columbario</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Costo (S/) *</label>
+            <input type="number" id="new-price" required min="100" step="50" value="3200" placeholder="3200" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+          </div>
+          <button type="submit" class="w-full px-4 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
+            + Agregar Espacio
+          </button>
+        </form>
+      </div>
+
+      <!-- 4. Tablas Independientes por Pabellón -->
+      <div class="space-y-4">
+        <h2 class="font-serif-title text-xl font-bold text-gray-900">4. Inventario Independiente por Pabellón</h2>
+        <div id="admin-tables-container" class="space-y-5">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="bg-white border-t border-gray-200 py-5 px-4 text-center text-xs text-gray-500 mt-auto">
+    © 2026 <span id="footer-title" class="font-semibold text-gray-700">Esperanza Eterna</span> — Sistema de Gestión de Camposanto.
+  </footer>
+
+  <!-- Modal de Reserva / Compra -->
+  <div id="purchase-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-title text-lg font-bold text-gray-900">Solicitar Reserva / Adquisición</h3>
+        <button onclick="closePurchaseModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+      </div>
+      <div id="purchase-modal-info" class="bg-gray-50 rounded-xl p-3 text-sm text-gray-700"></div>
+      <form onsubmit="handleConfirmPurchase(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Nombre completo del titular *</label>
+          <input type="text" id="buyer-name" required placeholder="Ej: Juan Pérez" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Teléfono / WhatsApp *</label>
+          <input type="tel" id="buyer-phone" required placeholder="Ej: 987654321" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closePurchaseModal()" class="flex-1 px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50">Cancelar</button>
+          <button type="submit" class="flex-1 px-4 py-2 rounded-lg text-white text-sm font-medium shadow hover:opacity-95" style="background-color: var(--brand-color);">Confirmar Reserva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg"></div>
+
+  <script>
+    // ==================== DATOS POR DEFECTO ====================
+    const DEFAULT_CONFIG = {
+      title: 'Esperanza Eterna',
+      phone: '(01) 644-9366',
+      color: '#1B4D3E',
+      announcement: 'Atención de emergencia 24/7 — Planes de prevención familiar con cuotas sin intereses.'
+    };
+
+    const DEFAULT_PABELLONES = [
+      'Pabellón Santa Isabel',
+      'Pabellón San Rafael',
+      'Zona Mausoleos'
+    ];
+
+    const DEFAULT_NICHOS = [
+      { id: 'N1', code: 'P-A1', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila A', capacity: '1 cuerpo', price: 3200, status: 'disponible', owner: '', image: '' },
+      { id: 'N2', code: 'P-A2', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila A', capacity: '1 cuerpo', price: 3200, status: 'ocupado', owner: 'Fam. Mendoza', image: '' },
+      { id: 'N3', code: 'P-A3', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila A', capacity: '1 cuerpo', price: 3200, status: 'disponible', owner: '', image: '' },
+      { id: 'N4', code: 'P-A4', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila A', capacity: '1 cuerpo', price: 3200, status: 'reservado', owner: 'Carlos Rojas', image: '' },
+      { id: 'N5', code: 'P-A5', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila A', capacity: '1 cuerpo', price: 3200, status: 'disponible', owner: '', image: '' },
+      { id: 'N6', code: 'P-B1', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila B', capacity: '1 cuerpo', price: 3800, status: 'disponible', owner: '', image: '' },
+      { id: 'N7', code: 'P-B2', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila B', capacity: '1 cuerpo', price: 3800, status: 'disponible', owner: '', image: '' },
+      { id: 'N8', code: 'P-B3', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila B', capacity: '1 cuerpo', price: 3800, status: 'ocupado', owner: 'Fam. Quispe', image: '' },
+      { id: 'N9', code: 'P-B4', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila B', capacity: '1 cuerpo', price: 3800, status: 'disponible', owner: '', image: '' },
+      { id: 'N10', code: 'P-C1', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila C', capacity: '1 cuerpo', price: 3500, status: 'disponible', owner: '', image: '' },
+      { id: 'N11', code: 'P-C2', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila C', capacity: '1 cuerpo', price: 3500, status: 'disponible', owner: '', image: '' },
+      { id: 'N12', code: 'P-C3', zone: 'Pabellón Santa Isabel', type: 'Nicho', level: 'Fila C', capacity: '1 cuerpo', price: 3500, status: 'disponible', owner: '', image: '' },
+      { id: 'N13', code: 'R-A1', zone: 'Pabellón San Rafael', type: 'Columbario', level: 'Fila A', capacity: '2 urnas', price: 1800, status: 'disponible', owner: '', image: '' },
+      { id: 'N14', code: 'R-A2', zone: 'Pabellón San Rafael', type: 'Columbario', level: 'Fila A', capacity: '2 urnas', price: 1800, status: 'disponible', owner: '', image: '' },
+      { id: 'N15', code: 'Z-A1', zone: 'Zona Mausoleos', type: 'Mausoleo', level: 'Fila A', capacity: '6 cuerpos', price: 18500, status: 'disponible', owner: '', image: '' }
+    ];
+
+    // ==================== ESTADO ====================
+    let siteConfig = JSON.parse(localStorage.getItem('ee_config')) || { ...DEFAULT_CONFIG };
+    let pabellones = JSON.parse(localStorage.getItem('ee_pabellones')) || [...DEFAULT_PABELLONES];
+    let pabellonRows = JSON.parse(localStorage.getItem('ee_pabellon_rows')) || {
+      'Pabellón Santa Isabel': 4,
+      'Pabellón San Rafael': 3,
+      'Zona Mausoleos': 1
+    };
+    let nichos = JSON.parse(localStorage.getItem('ee_nichos')) || [...DEFAULT_NICHOS];
+    let pedidos = JSON.parse(localStorage.getItem('ee_pedidos')) || [];
+    let currentRole = 'visitante';
+    let activeZone = pabellones[0] || '';
+    let selectedNichoId = null;
+
+    function saveData() {
+      localStorage.setItem('ee_config', JSON.stringify(siteConfig));
+      localStorage.setItem('ee_pabellones', JSON.stringify(pabellones));
+      localStorage.setItem('ee_pabellon_rows', JSON.stringify(pabellonRows));
+      localStorage.setItem('ee_nichos', JSON.stringify(nichos));
+      localStorage.setItem('ee_pedidos', JSON.stringify(pedidos));
+    }
+
+    function updatePedidosBadge() {
+      const badge = document.getElementById('pedidos-badge');
+      if (!badge) return;
+      const pendientes = pedidos.filter(p => p.status === 'pendiente').length;
+      badge.textContent = pendientes;
+      badge.classList.toggle('hidden', pendientes === 0);
+    }
+
+    function checkExpiredReservations(notify = false) {
+      const now = Date.now();
+      let freed = 0;
+      pedidos.forEach(p => {
+        if (p.status === 'pendiente' && p.expiresAt && now > p.expiresAt) {
+          p.status = 'expirado';
+          const n = nichos.find(item => item.id === p.nichoId);
+          if (n && n.status === 'reservado') {
+            n.status = 'disponible';
+            n.owner = '';
+            n.reservedUntil = null;
+            freed++;
+          }
+        }
+      });
+      if (freed > 0) {
+        saveData();
+        applySiteConfig();
+        renderMap();
+        renderPedidos();
+        renderAdminTable();
+        showToast(`Se liberaron ${freed} reserva(s) por superar las 24 horas.`);
+      } else if (notify) {
+        renderPedidos();
+        showToast('Tiempos de reserva actualizados.');
+      }
+      updatePedidosBadge();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    // ==================== CONFIGURACIÓN DEL SITIO ====================
+    function applySiteConfig() {
+      document.documentElement.style.setProperty('--brand-color', siteConfig.color);
+      document.getElementById('site-title').textContent = siteConfig.title;
+      document.getElementById('footer-title').textContent = siteConfig.title;
+      document.getElementById('site-phone').textContent = siteConfig.phone;
+      const announcementEl = document.getElementById('site-announcement');
+      if (announcementEl) announcementEl.textContent = siteConfig.announcement;
+      document.getElementById('hero-phone-link').href = 'tel:' + siteConfig.phone.replace(/\D/g, '');
+
+      // Rellenar inputs admin
+      document.getElementById('cfg-title').value = siteConfig.title;
+      document.getElementById('cfg-phone').value = siteConfig.phone;
+      document.getElementById('cfg-color').value = siteConfig.color;
+      document.getElementById('cfg-announcement').value = siteConfig.announcement;
+
+      // Estadísticas
+      document.getElementById('stat-pabellones').textContent = pabellones.length;
+      document.getElementById('stat-total').textContent = nichos.length;
+      document.getElementById('stat-disponibles').textContent = nichos.filter(n => n.status === 'disponible').length;
+      document.getElementById('stat-ocupados').textContent = nichos.filter(n => n.status !== 'disponible').length;
+
+      renderZoneTabs();
+      syncPabellonSelect();
+    }
+
+    function handleSaveSiteConfig(e) {
+      e.preventDefault();
+      siteConfig.title = document.getElementById('cfg-title').value.trim() || DEFAULT_CONFIG.title;
+      siteConfig.phone = document.getElementById('cfg-phone').value.trim() || DEFAULT_CONFIG.phone;
+      siteConfig.color = document.getElementById('cfg-color').value || DEFAULT_CONFIG.color;
+      siteConfig.announcement = document.getElementById('cfg-announcement').value.trim();
+      saveData();
+      applySiteConfig();
+      showToast('Diseño y contenido actualizados.');
+    }
+
+    // ==================== ROLES Y NAVEGACIÓN ====================
+    function setRole(role) {
+      currentRole = role;
+      const badge = document.getElementById('role-badge');
+      const navMis = document.getElementById('nav-mis-espacios');
+      const navPedidos = document.getElementById('nav-pedidos');
+      const navAdmin = document.getElementById('nav-admin');
+
+      if (role === 'visitante') {
+        badge.textContent = 'Visitante';
+        navMis.classList.add('hidden');
+        navPedidos.classList.add('hidden');
+        navAdmin.classList.add('hidden');
+        switchTab('inicio');
+      } else if (role === 'cliente') {
+        badge.textContent = 'Socio / Cliente';
+        navMis.classList.remove('hidden');
+        navPedidos.classList.add('hidden');
+        navAdmin.classList.add('hidden');
+        renderMyNichos();
+        switchTab('mapa');
+      } else if (role === 'empleado') {
+        badge.textContent = 'Empleado';
+        navMis.classList.remove('hidden');
+        navPedidos.classList.remove('hidden');
+        navAdmin.classList.add('hidden');
+        renderMyNichos();
+        renderPedidos();
+        switchTab('mapa');
+      } else {
+        badge.textContent = 'Administrador';
+        navMis.classList.remove('hidden');
+        navPedidos.classList.remove('hidden');
+        navAdmin.classList.remove('hidden');
+        renderPedidos();
+        renderAdminTable();
+        switchTab('admin');
+      }
+      updatePedidosBadge();
+      if (selectedNichoId) selectNicho(selectedNichoId);
+      showToast(`Cambiaste a vista de ${badge.textContent}.`);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-gray-100', 'text-gray-900', 'font-semibold');
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-gray-100', 'text-gray-900', 'font-semibold');
+        }
+      });
+
+      if (tabId === 'mapa') renderMap();
+      if (tabId === 'mis-espacios') renderMyNichos();
+      if (tabId === 'pedidos') renderPedidos();
+      if (tabId === 'admin') renderAdminTable();
+    }
+
+    // ==================== MAPA DE NICHOS ====================
+    function renderZoneTabs() {
+      const container = document.getElementById('zone-tabs');
+      if (!pabellones.includes(activeZone)) activeZone = pabellones[0] || '';
+      container.innerHTML = pabellones.map(p => {
+        const active = p === activeZone;
+        return `<button onclick="selectZone('${p.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition border ${active ? 'text-white border-transparent shadow-sm' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}" style="${active ? 'background-color: var(--brand-color);' : ''}">${p}</button>`;
+      }).join('');
+    }
+
+    function selectZone(zoneName) {
+      activeZone = zoneName;
+      renderZoneTabs();
+      renderMap();
+    }
+
+    function getRowLetter(levelStr) {
+      if (!levelStr) return 'A';
+      const match = levelStr.toUpperCase().match(/FILA\s+([A-Z])/);
+      if (match) return match[1];
+      const trimmed = levelStr.trim().toUpperCase();
+      if (/^[A-Z]$/.test(trimmed)) return trimmed;
+      return 'A';
+    }
+
+    function renderMap() {
+      document.getElementById('current-zone-label').textContent = activeZone || 'Sin pabellones';
+      const statusFilter = document.getElementById('filter-status').value;
+      const typeFilter = document.getElementById('filter-type').value;
+
+      const filtered = nichos.filter(n => {
+        if (n.zone !== activeZone) return false;
+        if (statusFilter !== 'ALL' && n.status !== statusFilter) return false;
+        if (typeFilter !== 'ALL' && n.type !== typeFilter) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('map-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="text-center py-10 px-6 text-gray-400 text-sm">No hay espacios que coincidan con los filtros en este pabellón.</div>`;
+        return;
+      }
+
+      const rowsMap = {};
+      filtered.forEach(n => {
+        const letter = getRowLetter(n.level);
+        if (!rowsMap[letter]) rowsMap[letter] = [];
+        rowsMap[letter].push(n);
+      });
+
+      // Orden inverso para que la 'A' siempre quede abajo
+      const sortedRowLetters = Object.keys(rowsMap).sort((a, b) => b.localeCompare(a));
+
+      grid.innerHTML = sortedRowLetters.map(letter => {
+        const rowItems = rowsMap[letter].sort((a, b) => {
+          const numA = parseInt((a.code.match(/\d+$/) || ['0'])[0], 10);
+          const numB = parseInt((b.code.match(/\d+$/) || ['0'])[0], 10);
+          return numA - numB;
+        });
+
+        const cellsHtml = rowItems.map(n => {
+          const isSelected = n.id === selectedNichoId;
+          let styles = 'nicho-disponible';
+          let statusDot = '<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 shrink-0" title="Disponible"></span>';
+          if (n.status === 'reservado') {
+            styles = 'nicho-reservado';
+            statusDot = '<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-300 shrink-0" title="Reservado"></span>';
+          }
+          if (n.status === 'ocupado') {
+            styles = 'nicho-ocupado';
+            statusDot = '<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-slate-500 shrink-0" title="Ocupado"></span>';
+          }
+
+          return `
+            <button onclick="selectNicho('${n.id}')" class="nicho-hueco ${styles} w-[74px] sm:w-[104px] shrink-0 min-h-[58px] sm:min-h-[92px] p-1.5 sm:p-2.5 flex flex-col justify-between text-left overflow-hidden ${isSelected ? 'ring-2 sm:ring-4 ring-emerald-400 z-20 scale-[1.03]' : ''}">
+              <div class="flex items-center justify-between gap-0.5 w-full">
+                <span class="font-bold text-[10px] sm:text-sm tracking-tight leading-none truncate">${n.code}</span>
+                ${statusDot}
+              </div>
+              <div>
+                <p class="hidden sm:block text-[10px] opacity-80 leading-tight">${n.type}</p>
+                <p class="text-[8px] sm:text-xs font-bold leading-tight mt-0.5 truncate">S/${Number(n.price).toLocaleString()}</p>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="flex items-stretch gap-1 flex-nowrap">
+            <div class="w-6 sm:w-7 shrink-0 bg-slate-700 text-white text-[10px] sm:text-xs font-bold rounded flex items-center justify-center shadow-inner" title="Fila ${letter}">
+              ${letter}
+            </div>
+            <div class="flex gap-1 flex-nowrap">
+              ${cellsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectNicho(id) {
+      selectedNichoId = id;
+      renderMap();
+      const n = nichos.find(item => item.id === id);
+      if (!n) return;
+
+      // Actualizar imagen superior
+      const imgEl = document.getElementById('detail-img');
+      const placeholder = document.getElementById('detail-img-placeholder');
+      const photoActions = document.getElementById('detail-photo-actions');
+      const deleteImgBtn = document.getElementById('detail-delete-img-btn');
+      const canEditPhoto = currentRole === 'admin' || currentRole === 'empleado';
+      photoActions.classList.toggle('hidden', !canEditPhoto);
+
+      if (n.image) {
+        imgEl.src = n.image;
+        imgEl.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        deleteImgBtn.classList.toggle('hidden', !canEditPhoto);
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        deleteImgBtn.classList.add('hidden');
+      }
+
+      const statusLabels = {
+        disponible: '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Disponible</span>',
+        reservado: '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Reservado</span>',
+        ocupado: '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">Ocupado</span>'
+      };
+
+      const actionHtml = n.status === 'disponible'
+        ? `<button onclick="openPurchaseModal('${n.id}')" class="w-full py-2.5 rounded-xl text-white font-semibold text-sm shadow hover:opacity-95 transition" style="background-color: var(--brand-color);">Solicitar Reserva / Compra</button>`
+        : `<div class="p-3 rounded-xl bg-gray-100 text-center text-xs text-gray-600">Este espacio ya se encuentra <strong>${n.status}</strong>${n.owner ? ` (${n.owner})` : ''}.</div>`;
+
+      document.getElementById('nicho-detail-content').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-bold text-gray-900">${n.code}</h3>
+              <p class="text-xs text-gray-500">${n.zone} · ${n.level}</p>
+            </div>
+            ${statusLabels[n.status]}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-gray-50 rounded-lg p-2.5">
+              <p class="text-gray-400">Tipo</p>
+              <p class="font-semibold text-gray-800">${n.type}</p>
+            </div>
+            <div class="bg-gray-50 rounded-lg p-2.5">
+              <p class="text-gray-400">Capacidad</p>
+              <p class="font-semibold text-gray-800">${n.capacity}</p>
+            </div>
+          </div>
+
+          <div class="border-t border-gray-100 pt-3 flex items-baseline justify-between">
+            <span class="text-xs text-gray-500">Precio total</span>
+            <span class="text-2xl font-bold text-gray-900">S/ ${Number(n.price).toLocaleString()}</span>
+          </div>
+
+          ${actionHtml}
+        </div>
+      `;
+    }
+
+    function handleDetailImageUpload(event) {
+      if (currentRole !== 'admin' && currentRole !== 'empleado') {
+        event.target.value = '';
+        showToast('Solo el administrador y los empleados pueden modificar fotos.');
+        return;
+      }
+      const file = event.target.files[0];
+      if (!file || !selectedNichoId) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const n = nichos.find(item => item.id === selectedNichoId);
+        if (n) {
+          n.image = e.target.result;
+          saveData();
+          selectNicho(selectedNichoId);
+          showToast('Fotografía del nicho actualizada.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleDeleteDetailImage() {
+      if (currentRole !== 'admin' && currentRole !== 'empleado') {
+        showToast('Solo el administrador y los empleados pueden eliminar fotos.');
+        return;
+      }
+      if (!selectedNichoId) return;
+      const n = nichos.find(item => item.id === selectedNichoId);
+      if (n && n.image) {
+        n.image = '';
+        const inputEl = document.getElementById('detail-image-input');
+        if (inputEl) inputEl.value = '';
+        saveData();
+        selectNicho(selectedNichoId);
+        showToast('Fotografía eliminada del nicho.');
+      }
+    }
+
+    // ==================== RESERVA / COMPRA ====================
+    let pendingPurchaseId = null;
+
+    function openPurchaseModal(id) {
+      const n = nichos.find(item => item.id === id);
+      if (!n) return;
+      pendingPurchaseId = id;
+      document.getElementById('purchase-modal-info').innerHTML = `
+        <strong>${n.type} ${n.code}</strong> — ${n.zone} (${n.level})<br/>
+        Costo total: <strong>S/ ${Number(n.price).toLocaleString()}</strong>
+      `;
+      document.getElementById('purchase-modal').classList.remove('hidden');
+    }
+
+    function closePurchaseModal() {
+      document.getElementById('purchase-modal').classList.add('hidden');
+      pendingPurchaseId = null;
+    }
+
+    function handleConfirmPurchase(e) {
+      e.preventDefault();
+      if (!pendingPurchaseId) return;
+      const name = document.getElementById('buyer-name').value.trim();
+      const phone = document.getElementById('buyer-phone').value.trim();
+      const n = nichos.find(item => item.id === pendingPurchaseId);
+      if (n) {
+        const now = Date.now();
+        const expiresAt = now + 24 * 60 * 60 * 1000; // 24 horas
+        n.status = 'reservado';
+        n.owner = name;
+        n.reservedUntil = expiresAt;
+
+        pedidos.unshift({
+          id: 'PED-' + Date.now().toString().slice(-6),
+          nichoId: n.id,
+          code: n.code,
+          zone: n.zone,
+          level: n.level,
+          type: n.type,
+          price: n.price,
+          buyerName: name,
+          buyerPhone: phone,
+          createdAt: now,
+          expiresAt: expiresAt,
+          status: 'pendiente'
+        });
+
+        saveData();
+        applySiteConfig();
+        updatePedidosBadge();
+        renderMap();
+        selectNicho(n.id);
+        renderMyNichos();
+        renderPedidos();
+        closePurchaseModal();
+        showToast(`¡Reserva por 24h creada para ${n.code}! Revisa la sección Pedidos.`);
+      }
+    }
+
+    function formatRemainingTime(expiresAt) {
+      const diff = expiresAt - Date.now();
+      if (diff <= 0) return 'Expirado';
+      const hrs = Math.floor(diff / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      return `${hrs}h ${mins}m restantes`;
+    }
+
+    function renderPedidos() {
+      const list = document.getElementById('pedidos-list');
+      if (!list) return;
+      if (!pedidos.length) {
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-gray-400 text-sm">No hay pedidos ni reservas registradas.</div>`;
+        return;
+      }
+
+      list.innerHTML = pedidos.map(p => {
+        const isPendiente = p.status === 'pendiente';
+        const isPagado = p.status === 'pagado';
+        const badgeHtml = isPendiente
+          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Pendiente · ${formatRemainingTime(p.expiresAt)}</span>`
+          : isPagado
+            ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Pagado / Ocupado</span>`
+            : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">${p.status}</span>`;
+
+        const actionsHtml = isPendiente ? `
+          <div class="flex gap-2 pt-2">
+            <button onclick="completarPagoPedido('${p.id}')" class="flex-1 py-2 rounded-lg text-white text-xs font-semibold shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
+              ✅ Completar Pago
+            </button>
+            <button onclick="cancelarPedido('${p.id}')" class="px-3 py-2 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">
+              Liberar
+            </button>
+          </div>
+        ` : '';
+
+        return `
+          <div class="border border-gray-200 rounded-xl p-4 bg-white shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[10px] font-semibold text-gray-400 uppercase">${p.id}</p>
+                <p class="font-bold text-gray-900 text-base">${p.type} ${p.code}</p>
+              </div>
+              ${badgeHtml}
+            </div>
+            <p class="text-xs text-gray-600">${p.zone} · ${p.level}</p>
+            <div class="bg-gray-50 rounded-lg p-2.5 text-xs space-y-1">
+              <p><span class="text-gray-500">Titular:</span> <strong>${p.buyerName}</strong></p>
+              <p><span class="text-gray-500">Teléfono:</span> <strong>${p.buyerPhone}</strong></p>
+              <p><span class="text-gray-500">Total a pagar:</span> <strong class="text-gray-900">S/ ${Number(p.price).toLocaleString()}</strong></p>
+            </div>
+            ${actionsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function completarPagoPedido(pedidoId) {
+      const p = pedidos.find(item => item.id === pedidoId);
+      if (!p) return;
+      p.status = 'pagado';
+      const n = nichos.find(item => item.id === p.nichoId);
+      if (n) {
+        n.status = 'ocupado';
+        n.owner = p.buyerName;
+        n.reservedUntil = null;
+      }
+      saveData();
+      applySiteConfig();
+      updatePedidosBadge();
+      renderMap();
+      renderPedidos();
+      renderAdminTable();
+      if (selectedNichoId === p.nichoId) selectNicho(p.nichoId);
+      showToast(`Pago completado. El nicho ${p.code} ahora está ocupado.`);
+    }
+
+    function cancelarPedido(pedidoId) {
+      const p = pedidos.find(item => item.id === pedidoId);
+      if (!p) return;
+      p.status = 'cancelado';
+      const n = nichos.find(item => item.id === p.nichoId);
+      if (n && n.status === 'reservado') {
+        n.status = 'disponible';
+        n.owner = '';
+        n.reservedUntil = null;
+      }
+      saveData();
+      applySiteConfig();
+      updatePedidosBadge();
+      renderMap();
+      renderPedidos();
+      renderAdminTable();
+      if (selectedNichoId === p.nichoId) selectNicho(p.nichoId);
+      showToast(`Pedido cancelado. El nicho ${p.code} volvió a estar disponible.`);
+    }
+
+    function renderMyNichos() {
+      const list = document.getElementById('my-nichos-list');
+      const mine = nichos.filter(n => n.status === 'reservado' || n.status === 'ocupado');
+      if (!mine.length) {
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-gray-400 text-sm">Aún no tienes espacios registrados.</div>`;
+        return;
+      }
+      list.innerHTML = mine.map(n => `
+        <div class="border border-gray-200 rounded-xl p-4 bg-gray-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-gray-900">${n.code}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${n.status === 'reservado' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">${n.status}</span>
+          </div>
+          <p class="text-xs text-gray-600">${n.zone} · ${n.level}</p>
+          <p class="text-xs text-gray-500">Titular: <strong>${n.owner || 'No especificado'}</strong></p>
+          <p class="text-sm font-bold text-gray-900 pt-1">S/ ${Number(n.price).toLocaleString()}</p>
+        </div>
+      `).join('');
+    }
+
+    // ==================== ADMINISTRACIÓN DE PABELLONES Y NICHOS ====================
+    const ROW_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+
+    function syncRowSelect() {
+      const zoneSelect = document.getElementById('new-zone');
+      const levelSelect = document.getElementById('new-level');
+      if (!zoneSelect || !levelSelect) return;
+
+      const zoneName = zoneSelect.value;
+      const totalRows = Math.max(1, Math.min(10, Number(pabellonRows[zoneName]) || 6));
+      const prevValue = levelSelect.value;
+
+      levelSelect.innerHTML = Array.from({ length: totalRows }, (_, i) => {
+        const letter = ROW_LETTERS[i];
+        const desc = i === 0 ? 'Inferior / Base' : `Nivel ${i + 1}`;
+        return `<option value="${letter}">Fila ${letter} (${desc})</option>`;
+      }).join('');
+
+      if (Array.from(levelSelect.options).some(opt => opt.value === prevValue)) {
+        levelSelect.value = prevValue;
+      }
+    }
+
+    function updateSuggestedCode() {
+      syncRowSelect();
+      const zoneSelect = document.getElementById('new-zone');
+      const levelSelect = document.getElementById('new-level');
+      const codeInput = document.getElementById('new-code');
+      if (!zoneSelect || !levelSelect || !codeInput) return;
+
+      const zoneName = zoneSelect.value || 'P';
+      const firstLetter = zoneName.trim().charAt(0).toUpperCase() || 'P';
+      const rowLetter = levelSelect.value || 'A';
+
+      const inSameRow = nichos.filter(n => n.zone === zoneName && getRowLetter(n.level) === rowLetter);
+      const nextNum = inSameRow.length + 1;
+      codeInput.value = `${firstLetter}-${rowLetter}${nextNum}`;
+    }
+
+    function syncPabellonSelect() {
+      const select = document.getElementById('new-zone');
+      if (!select) return;
+      const currentVal = select.value;
+      select.innerHTML = pabellones.map(p => `<option value="${p}">${p}</option>`).join('');
+      if (pabellones.includes(currentVal)) select.value = currentVal;
+      updateSuggestedCode();
+    }
+
+    function handleAddPabellon(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-pabellon-name');
+      const rowsInput = document.getElementById('new-pabellon-rows');
+      const name = input.value.trim();
+      const rowsCount = Math.max(1, Math.min(10, parseInt(rowsInput.value, 10) || 4));
+      if (!name) return;
+      if (pabellones.includes(name)) {
+        showToast('Ya existe un pabellón con ese nombre.');
+        return;
+      }
+      pabellones.push(name);
+      pabellonRows[name] = rowsCount;
+      activeZone = name;
+      input.value = '';
+      rowsInput.value = '4';
+      saveData();
+      applySiteConfig();
+      renderAdminTable();
+      showToast(`Pabellón "${name}" creado con ${rowsCount} fila(s).`);
+    }
+
+    function deletePabellon(name) {
+      pabellones = pabellones.filter(p => p !== name);
+      delete pabellonRows[name];
+      nichos = nichos.filter(n => n.zone !== name);
+      if (activeZone === name) activeZone = pabellones[0] || '';
+      saveData();
+      applySiteConfig();
+      renderAdminTable();
+      showToast(`Pabellón "${name}" eliminado.`);
+    }
+
+    function handleAddNicho(e) {
+      e.preventDefault();
+      const code = document.getElementById('new-code').value.trim().toUpperCase();
+      const zone = document.getElementById('new-zone').value;
+      const type = document.getElementById('new-type').value;
+      const rowLetter = document.getElementById('new-level').value;
+      const level = `Fila ${rowLetter}`;
+      const price = Number(document.getElementById('new-price').value);
+
+      const newId = 'N' + Date.now().toString().slice(-5);
+      nichos.push({
+        id: newId,
+        code,
+        zone,
+        type,
+        level,
+        capacity: type === 'Mausoleo' ? '6 cuerpos' : (type === 'Columbario' ? '2 urnas' : '1 cuerpo'),
+        price,
+        status: 'disponible',
+        owner: '',
+        image: ''
+      });
+      saveData();
+      applySiteConfig();
+      renderAdminTable();
+      updateSuggestedCode();
+      showToast(`${type} ${code} agregado en ${level}.`);
+    }
+
+    function updateNichoPrice(id, val) {
+      const n = nichos.find(item => item.id === id);
+      if (!n) return;
+      n.price = Math.max(0, Number(val) || 0);
+      saveData();
+      showToast(`Precio de ${n.code} actualizado a S/ ${n.price.toLocaleString()}.`);
+    }
+
+    function updateNichoStatus(id, val) {
+      const n = nichos.find(item => item.id === id);
+      if (!n) return;
+      n.status = val;
+      saveData();
+      applySiteConfig();
+      renderAdminTable();
+      showToast(`Estado de ${n.code} cambiado a ${val}.`);
+    }
+
+    function deleteNicho(id) {
+      nichos = nichos.filter(n => n.id !== id);
+      if (selectedNichoId === id) selectedNichoId = null;
+      saveData();
+      applySiteConfig();
+      renderAdminTable();
+      showToast('Espacio eliminado.');
+    }
+
+    function renderAdminTable() {
+      const container = document.getElementById('admin-tables-container');
+      if (!pabellones.length) {
+        container.innerHTML = `<div class="bg-white rounded-xl p-6 text-center text-gray-400 text-sm border border-gray-200">No hay pabellones creados.</div>`;
+        return;
+      }
+
+      container.innerHTML = pabellones.map(pName => {
+        const items = nichos.filter(n => n.zone === pName);
+        const disp = items.filter(n => n.status === 'disponible').length;
+        const ocup = items.length - disp;
+
+        const rowsHtml = items.length
+          ? items.map(n => `
+            <tr class="border-t border-gray-100 hover:bg-gray-50">
+              <td class="px-3 py-2 font-bold text-gray-900">${n.code}</td>
+              <td class="px-3 py-2 text-gray-600">${n.level}</td>
+              <td class="px-3 py-2 text-gray-600">${n.type}</td>
+              <td class="px-3 py-2">
+                <input type="number" value="${n.price}" onchange="updateNichoPrice('${n.id}', this.value)" class="w-24 px-2 py-1 rounded border border-gray-300 text-xs">
+              </td>
+              <td class="px-3 py-2">
+                <select onchange="updateNichoStatus('${n.id}', this.value)" class="px-2 py-1 rounded border border-gray-300 text-xs bg-white">
+                  <option value="disponible" ${n.status === 'disponible' ? 'selected' : ''}>Disponible</option>
+                  <option value="reservado" ${n.status === 'reservado' ? 'selected' : ''}>Reservado</option>
+                  <option value="ocupado" ${n.status === 'ocupado' ? 'selected' : ''}>Ocupado</option>
+                </select>
+              </td>
+              <td class="px-3 py-2 text-right">
+                <button onclick="deleteNicho('${n.id}')" class="text-red-600 hover:text-red-800 text-xs font-medium">Eliminar</button>
+              </td>
+            </tr>
+          `).join('')
+          : `<tr><td colspan="6" class="px-3 py-4 text-center text-gray-400 text-xs">Sin espacios en este pabellón.</td></tr>`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-gray-900 text-sm sm:text-base">${pName}</h3>
+                <p class="text-[11px] text-gray-500">Filas: ${pabellonRows[pName] || 6} · Total: ${items.length} · Disponibles: ${disp} · Ocupados/Reservados: ${ocup}</p>
+              </div>
+              <button onclick="deletePabellon('${pName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">
+                Eliminar pabellón
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-white text-gray-500 uppercase tracking-wider text-[10px] border-b border-gray-100">
+                  <tr>
+                    <th class="px-3 py-2">Código</th>
+                    <th class="px-3 py-2">Fila</th>
+                    <th class="px-3 py-2">Tipo</th>
+                    <th class="px-3 py-2">Costo (S/)</th>
+                    <th class="px-3 py-2">Estado</th>
+                    <th class="px-3 py-2 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== INICIALIZACIÓN ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      checkExpiredReservations();
+      applySiteConfig();
+      renderMap();
+      updatePedidosBadge();
+      setInterval(() => checkExpiredReservations(), 60000);
+    });
+  </script>
+</body>
+</html>
+```
