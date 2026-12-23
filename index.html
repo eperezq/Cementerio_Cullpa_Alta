@@ -200,30 +200,135 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
 
     <!-- ==================== SECCIÓN 1: INICIO ==================== -->
-    <section id="tab-inicio" class="tab-section space-y-6">
-      <div class="rounded-2xl overflow-hidden shadow-md text-white p-6 sm:p-10 relative" style="background: linear-gradient(125deg, var(--brand-color) 0%, #0F2921 100%);">
-        <div class="max-w-2xl space-y-4">
-          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white/15 backdrop-blur-sm">
-            Tranquilidad y respaldo para tu familia
-          </span>
-          <h2 id="hero-title" class="font-serif-title text-2xl sm:text-4xl font-bold leading-tight">
-            Un lugar de paz para honrar a quienes amas
-          </h2>
-          <p id="hero-subtitle" class="text-sm sm:text-base text-white/85">
-            Explora nuestro mapa interactivo de pabellones, consulta disponibilidad en tiempo real y reserva nichos o mausoleos desde cualquier dispositivo.
-          </p>
-          <div class="flex flex-wrap gap-3 pt-2">
-            <button onclick="switchTab('mapa')" class="px-5 py-2.5 rounded-xl font-semibold text-sm text-gray-900 bg-white hover:bg-gray-100 shadow transition">
-              Explorar Mapa de Nichos
-            </button>
-            <a id="hero-phone-link" href="tel:016449366" class="px-5 py-2.5 rounded-xl font-semibold text-sm text-white border border-white/40 hover:bg-white/10 transition">
-              Llamar: <span id="site-phone">(01) 644-9366</span>
-            </a>
+    <section id="tab-inicio" class="tab-section space-y-8">
+      <!-- Carrusel Principal -->
+      <div class="space-y-0">
+        <div id="hero-carousel" class="rounded-2xl overflow-hidden shadow-lg relative min-h-[380px] sm:min-h-[450px] bg-slate-900 select-none">
+          <!-- Slides -->
+          <div class="relative w-full h-[380px] sm:h-[450px]">
+            <!-- Slide 1: Contenido del cuadro verde anterior -->
+            <div class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-100 z-10 flex items-center justify-center text-center text-white" style="background: linear-gradient(125deg, var(--brand-color) 0%, #0F2921 100%);">
+              <img
+                src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80"
+                onerror="this.style.display='none'"
+                alt="Jardín de paz y camposanto"
+                class="absolute inset-0 w-full h-full object-cover opacity-40"
+              />
+              <div class="absolute inset-0 bg-black/45"></div>
+              <div class="relative z-10 max-w-2xl px-10 sm:px-14 pb-6 space-y-3 sm:space-y-4">
+                <span class="inline-block px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                  Prevenir hoy, es cuidar para siempre
+                </span>
+                <h2 id="hero-title" class="font-serif-title text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight drop-shadow">
+                  Un lugar de paz para honrar a quienes amas
+                </h2>
+                <p id="hero-subtitle" class="text-xs sm:text-base text-white/90 leading-relaxed drop-shadow">
+                  Acompañamos a las familias con serenidad, espacios rodeados de naturaleza y un sistema digital para consultar disponibilidad y reservar nichos o mausoleos desde cualquier dispositivo.
+                </p>
+                <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+                  <button onclick="switchTab('mapa')" class="px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-white shadow-md hover:opacity-95 transition uppercase tracking-wide" style="background-color: var(--brand-color);">
+                    Explorar Mapa de Nichos
+                  </button>
+                  <a id="hero-phone-link" href="tel:016449366" class="px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-white border border-white/60 hover:bg-white/10 transition">
+                    Llamar Ahora
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 2: Urnas para Cenizas -->
+            <div class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none z-0 flex items-center justify-center text-center text-white bg-slate-900">
+              <img
+                src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1600&q=80"
+                onerror="this.style.display='none'"
+                alt="Urnas para cenizas"
+                class="absolute inset-0 w-full h-full object-cover opacity-55"
+              />
+              <div class="absolute inset-0 bg-black/50"></div>
+              <div class="relative z-10 max-w-xl px-10 sm:px-14 pb-6 space-y-3 sm:space-y-4">
+                <h2 class="font-serif-title text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide uppercase drop-shadow">
+                  Urnas para Cenizas
+                </h2>
+                <p class="text-sm sm:text-lg text-white/90 drop-shadow">
+                  Un vínculo que trasciende en el tiempo
+                </p>
+                <div class="pt-2">
+                  <button onclick="switchTab('servicios')" class="px-7 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-white shadow-md hover:opacity-95 transition uppercase tracking-wider" style="background-color: var(--brand-color);">
+                    Ver Servicios
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 3: Mausoleos y Prevención -->
+            <div class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none z-0 flex items-center justify-center text-center text-white bg-slate-900">
+              <img
+                src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1600&q=80"
+                onerror="this.style.display='none'"
+                alt="Mausoleos familiares"
+                class="absolute inset-0 w-full h-full object-cover opacity-50"
+              />
+              <div class="absolute inset-0 bg-black/50"></div>
+              <div class="relative z-10 max-w-xl px-10 sm:px-14 pb-6 space-y-3 sm:space-y-4">
+                <h2 class="font-serif-title text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide uppercase drop-shadow">
+                  Mausoleos Familiares
+                </h2>
+                <p class="text-sm sm:text-lg text-white/90 drop-shadow">
+                  Espacios rodeados de naturaleza para honrar a tus seres queridos
+                </p>
+                <div class="pt-2">
+                  <button onclick="switchTab('mapa')" class="px-7 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-white shadow-md hover:opacity-95 transition uppercase tracking-wider" style="background-color: var(--brand-color);">
+                    Consultar Ubicaciones
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flecha Izquierda -->
+          <button onclick="prevSlide()" aria-label="Anterior" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/30 hover:bg-black/55 text-white flex items-center justify-center text-2xl sm:text-3xl leading-none transition">
+            ‹
+          </button>
+
+          <!-- Flecha Derecha -->
+          <button onclick="nextSlide()" aria-label="Siguiente" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/30 hover:bg-black/55 text-white flex items-center justify-center text-2xl sm:text-3xl leading-none transition">
+            ›
+          </button>
+
+          <!-- Indicadores (Puntos) -->
+          <div class="absolute bottom-3 inset-x-0 z-20 flex justify-center gap-2">
+            <button onclick="goToSlide(0)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-white transition"></button>
+            <button onclick="goToSlide(1)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/50 hover:bg-white/80 transition"></button>
+            <button onclick="goToSlide(2)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/50 hover:bg-white/80 transition"></button>
           </div>
         </div>
       </div>
 
-      <!-- Tarjetas de Resumen -->
+      <!-- Accesos Rápidos -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <button onclick="switchTab('mapa')" class="text-left bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-emerald-300 transition group">
+          <p class="text-2xl mb-1.5">🗺️</p>
+          <p class="font-serif-title font-bold text-gray-900 text-sm sm:text-base group-hover:text-emerald-800">Mapa de Nichos</p>
+          <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">Disponibilidad y reserva 24h</p>
+        </button>
+        <button onclick="switchTab('servicios')" class="text-left bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-emerald-300 transition group">
+          <p class="text-2xl mb-1.5">🕊️</p>
+          <p class="font-serif-title font-bold text-gray-900 text-sm sm:text-base group-hover:text-emerald-800">Servicios</p>
+          <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">Sepulturas, cremación y más</p>
+        </button>
+        <button onclick="switchTab('pagos')" class="text-left bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-emerald-300 transition group">
+          <p class="text-2xl mb-1.5">💳</p>
+          <p class="font-serif-title font-bold text-gray-900 text-sm sm:text-base group-hover:text-emerald-800">Formas de Pago</p>
+          <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">Bancos, Yape/Plin y cuotas</p>
+        </button>
+        <button onclick="switchTab('contacto')" class="text-left bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-emerald-300 transition group">
+          <p class="text-2xl mb-1.5">📞</p>
+          <p class="font-serif-title font-bold text-gray-900 text-sm sm:text-base group-hover:text-emerald-800">Atención 24/7</p>
+          <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">Asesoría inmediata familiar</p>
+        </button>
+      </div>
+
+      <!-- Tarjetas de Resumen en Tiempo Real -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
           <p class="text-xs text-gray-500">Pabellones Activos</p>
@@ -240,6 +345,92 @@
         <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
           <p class="text-xs text-gray-500">Reservados / Ocupados</p>
           <p id="stat-ocupados" class="text-2xl font-bold text-slate-700 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Servicios Destacados con Imágenes -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-amber-700">Servicio Integral</p>
+            <h3 class="font-serif-title text-xl sm:text-2xl font-bold text-gray-900">Nuestras soluciones para tu familia</h3>
+          </div>
+          <button onclick="switchTab('servicios')" class="text-xs sm:text-sm font-semibold text-emerald-800 hover:underline">Ver todos los servicios →</button>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <article class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition flex flex-col">
+            <img
+              src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"
+              onerror="this.src='https://placehold.co/900x520/1B4D3E/FFFFFF?text=Nichos+en+Pabellon'"
+              alt="Nichos en pabellón"
+              class="w-full h-44 object-cover"
+            />
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-1.5">
+                <h4 class="font-serif-title font-bold text-lg text-gray-900">Nichos en Pabellón</h4>
+                <p class="text-xs sm:text-sm text-gray-600">Espacios individuales techados con arquitectura tradicional, corredores limpios y mantenimiento permanente.</p>
+              </div>
+              <button onclick="switchTab('mapa')" class="text-xs font-semibold text-emerald-700 hover:underline text-left">Ver disponibilidad en mapa →</button>
+            </div>
+          </article>
+
+          <article class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition flex flex-col">
+            <img
+              src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=900&q=80"
+              onerror="this.src='https://placehold.co/900x520/1B4D3E/FFFFFF?text=Mausoleos+Familiares'"
+              alt="Mausoleos familiares"
+              class="w-full h-44 object-cover"
+            />
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-1.5">
+                <h4 class="font-serif-title font-bold text-lg text-gray-900">Mausoleos Familiares</h4>
+                <p class="text-xs sm:text-sm text-gray-600">Amplios espacios en zonas rodeadas de áreas verdes para reunir y honrar a varias generaciones.</p>
+              </div>
+              <button onclick="switchTab('mapa')" class="text-xs font-semibold text-emerald-700 hover:underline text-left">Consultar ubicaciones →</button>
+            </div>
+          </article>
+
+          <article class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition flex flex-col">
+            <img
+              src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=80"
+              onerror="this.src='https://placehold.co/900x520/1B4D3E/FFFFFF?text=Cremacion+y+Florería'"
+              alt="Cremación y florería"
+              class="w-full h-44 object-cover"
+            />
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-1.5">
+                <h4 class="font-serif-title font-bold text-lg text-gray-900">Cremación y Columbario</h4>
+                <p class="text-xs sm:text-sm text-gray-600">Acompañamiento respetuoso, urnas cinerarias y servicio de florería para conmemoraciones.</p>
+              </div>
+              <button onclick="switchTab('servicios')" class="text-xs font-semibold text-emerald-700 hover:underline text-left">Conocer más →</button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Banner de Prevención y Acompañamiento -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden grid md:grid-cols-2 items-center">
+        <img
+          src="https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1000&q=80"
+          onerror="this.src='https://placehold.co/1000x600/E5E7EB/1F2937?text=Jardin+de+Paz'"
+          alt="Naturaleza y paz en el camposanto"
+          class="w-full h-56 md:h-full object-cover"
+        />
+        <div class="p-6 sm:p-8 space-y-3">
+          <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800">Recordar con Esperanza</span>
+          <h3 class="font-serif-title text-xl sm:text-2xl font-bold text-gray-900">El amor por la familia es un vínculo eterno</h3>
+          <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+            Planificar con anticipación brinda tranquilidad a quienes más quieres. Explora nuestros pabellones en el mapa interactivo y reserva el espacio ideal durante 24 horas en línea.
+          </p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button onclick="switchTab('mapa')" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
+              Ir al Mapa Interactivo
+            </button>
+            <button onclick="switchTab('contacto')" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 text-xs sm:text-sm font-medium hover:bg-gray-50 transition">
+              Hablar con un Asesor
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -455,7 +646,7 @@
           <h2 class="font-serif-title text-2xl font-bold text-gray-900">Contáctanos</h2>
           <p class="text-sm text-gray-600">Estamos disponibles para orientarte en todo momento. Escríbenos o visítanos en nuestras oficinas.</p>
           <div class="space-y-3 text-sm text-gray-700 pt-2">
-            <p>📞 <strong>Central Telefónica:</strong> (01) 644-9366</p>
+            <p>📞 <strong>Central Telefónica:</strong> <span id="site-phone">(01) 644-9366</span></p>
             <p>💬 <strong>WhatsApp:</strong> +51 948 499 051</p>
             <p>✉️ <strong>Correo:</strong> clientes@esperanzaeterna.la</p>
             <p>📍 <strong>Dirección:</strong> Av. José Olaya N°890 Urb. San Antonio</p>
@@ -1446,11 +1637,49 @@
     }
 
     // ==================== INICIALIZACIÓN ====================
+    // Carrusel de inicio
+    let currentSlideIndex = 0;
+    let carouselTimer = null;
+
+    function goToSlide(index) {
+      const slides = document.querySelectorAll('.carousel-slide');
+      const dots = document.querySelectorAll('.carousel-dot');
+      if (!slides.length) return;
+      currentSlideIndex = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === currentSlideIndex;
+        slide.classList.toggle('opacity-100', active);
+        slide.classList.toggle('z-10', active);
+        slide.classList.toggle('opacity-0', !active);
+        slide.classList.toggle('pointer-events-none', !active);
+        slide.classList.toggle('z-0', !active);
+      });
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('bg-white', i === currentSlideIndex);
+        dot.classList.toggle('bg-white/50', i !== currentSlideIndex);
+      });
+      resetCarouselTimer();
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlideIndex + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlideIndex - 1);
+    }
+
+    function resetCarouselTimer() {
+      clearInterval(carouselTimer);
+      carouselTimer = setInterval(nextSlide, 6000);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       checkExpiredReservations();
       applySiteConfig();
       renderMap();
       updatePedidosBadge();
+      resetCarouselTimer();
       setInterval(() => checkExpiredReservations(), 60000);
     });
   </script>
