@@ -112,65 +112,6 @@
     }
   </style>
 </head>
-  <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getFirestore,
-    doc,
-    setDoc,
-    getDoc,
-    onSnapshot
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  // 1. Pega aquí tu configuración del Paso 2
-  const firebaseConfig = {
-    apiKey: "AIzaSyCJw4XnyWD-HS9XQDZE5OmcIzNYCCWQ4AE",
-    authDomain: "cementerio-cullpa-alta.firebaseapp.com",
-    projectId: "cementerio-cullpa-alta",
-    storageBucket: "cementerio-cullpa-alta.firebasestorage.app",
-    messagingSenderId: "1085311324349",
-    appId: "1:1085311324349:web:0d1abbc70a59fe3091e7d4"
-  };
-
-  // 2. Inicializar Firebase y Firestore
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  const stateRef = doc(db, "sistema", "estado_general");
-
-  // 3. Guardar datos en la nube (reemplaza a localStorage)
-  window.saveDataCloud = async function() {
-    await setDoc(stateRef, {
-      siteConfig: window.siteConfig,
-      pabellones: window.pabellones,
-      pabellonRows: window.pabellonRows,
-      nichos: window.nichos,
-      pedidos: window.pedidos,
-      usersDB: window.usersDB,
-      updatedAt: Date.now()
-    });
-  };
-
-  // 4. Escuchar cambios en tiempo real desde cualquier dispositivo
-  onSnapshot(stateRef, (snap) => {
-    if (snap.exists()) {
-      const data = snap.data();
-      if (data.siteConfig) window.siteConfig = data.siteConfig;
-      if (data.pabellones) window.pabellones = data.pabellones;
-      if (data.pabellonRows) window.pabellonRows = data.pabellonRows;
-      if (data.nichos) window.nichos = data.nichos;
-      if (data.pedidos) window.pedidos = data.pedidos;
-      if (data.usersDB) window.usersDB = data.usersDB;
-
-      // Refrescar la interfaz automáticamente
-      if (typeof applySiteConfig === 'function') applySiteConfig();
-      if (typeof renderMap === 'function') renderMap();
-      if (typeof renderPedidos === 'function') renderPedidos();
-      if (typeof renderUsersPanel === 'function') renderUsersPanel();
-      if (typeof renderAdminTable === 'function') renderAdminTable();
-    }
-  });
-</script>
-
 <body class="min-h-screen flex flex-col">
 
   <!-- Encabezado / Navegación -->
@@ -2827,5 +2768,89 @@
       setInterval(() => checkExpiredReservations(), 60000);
     });
   </script>
+
+  <!-- ==================== CONEXIÓN A FIREBASE (CEMENTERIO CULLPA ALTA) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCJw4XnyWD-HS9XQDZE5OmcIzNYCCWQ4AE",
+      authDomain: "cementerio-cullpa-alta.firebaseapp.com",
+      projectId: "cementerio-cullpa-alta",
+      storageBucket: "cementerio-cullpa-alta.firebasestorage.app",
+      messagingSenderId: "1085311324349",
+      appId: "1:1085311324349:web:0d1abbc70a59fe3091e7d4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const stateRef = doc(db, "sistema", "estado_general");
+
+    // Guardar cambios en Firestore
+    window.saveDataCloud = async function() {
+      try {
+        await setDoc(stateRef, {
+          siteConfig,
+          pabellones,
+          pabellonRows,
+          nichos,
+          pedidos,
+          usersDB,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.error("Error al guardar en Firebase:", err);
+      }
+    };
+
+    // Escuchar cambios en tiempo real desde cualquier dispositivo
+    onSnapshot(stateRef, (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data.siteConfig) {
+          siteConfig = data.siteConfig;
+          localStorage.setItem('ee_config', JSON.stringify(siteConfig));
+        }
+        if (Array.isArray(data.pabellones)) {
+          pabellones = data.pabellones;
+          localStorage.setItem('ee_pabellones', JSON.stringify(pabellones));
+        }
+        if (data.pabellonRows) {
+          pabellonRows = data.pabellonRows;
+          localStorage.setItem('ee_pabellon_rows', JSON.stringify(pabellonRows));
+        }
+        if (Array.isArray(data.nichos)) {
+          nichos = data.nichos;
+          localStorage.setItem('ee_nichos', JSON.stringify(nichos));
+        }
+        if (Array.isArray(data.pedidos)) {
+          pedidos = data.pedidos;
+          localStorage.setItem('ee_pedidos', JSON.stringify(pedidos));
+        }
+        if (Array.isArray(data.usersDB)) {
+          usersDB = data.usersDB;
+          localStorage.setItem('ee_users', JSON.stringify(usersDB));
+        }
+
+        if (typeof applySiteConfig === 'function') applySiteConfig();
+        if (typeof updatePedidosBadge === 'function') updatePedidosBadge();
+        if (typeof renderMap === 'function') renderMap();
+        if (typeof renderPedidos === 'function') renderPedidos();
+        if (typeof renderMyNichos === 'function') renderMyNichos();
+        if (typeof renderUsersPanel === 'function') renderUsersPanel();
+        if (typeof renderDesignPanel === 'function') renderDesignPanel();
+        if (typeof renderAdminTable === 'function') renderAdminTable();
+      }
+    }, (err) => {
+      console.error("Error de sincronización con Firebase:", err);
+    });
+  </script>
 </body>
 </html>
+```
