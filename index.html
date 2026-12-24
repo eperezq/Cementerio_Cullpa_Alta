@@ -114,14 +114,11 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Barra de Modo Demostración (Cambio rápido de rol) -->
-  
-
   <!-- Encabezado / Navegación Estilo Jardines de la Paz -->
   <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
       <!-- Logo -->
-      <button onclick="switchTab('inicio')" class="flex items-center gap-2.5 text-left">
+      <button onclick="switchTab('inicio')" class="flex items-center gap-2.5 text-left shrink-0">
         <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-serif-title font-bold text-lg shadow-sm border-2 border-amber-200/70" style="background-color: var(--brand-color);">
           E
         </div>
@@ -160,17 +157,27 @@
           Pedidos
           <span id="pedidos-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-red-600 text-white leading-none">0</span>
         </button>
+        <button onclick="switchTab('usuarios')" id="nav-usuarios" data-tab="usuarios" class="hidden nav-btn px-3 py-2 rounded-lg text-sm font-medium transition text-purple-800 bg-purple-50 hover:bg-purple-100">Panel Usuarios</button>
         <button onclick="switchTab('admin')" id="nav-admin" data-tab="admin" class="hidden nav-btn px-3 py-2 rounded-lg text-sm font-medium transition text-amber-800 bg-amber-100 hover:bg-amber-200">Panel Admin</button>
       </nav>
 
-      <!-- Botón Menú Móvil -->
-      <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-100" aria-label="Abrir menú">
-        <span class="text-xl leading-none">☰</span>
-      </button>
+      <!-- Botón Menú Móvil (sin botón Salir ni Ingresar al costado) -->
+      <div class="flex items-center lg:hidden">
+        <button onclick="toggleMobileMenu()" class="p-2 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-100" aria-label="Abrir menú">
+          <span class="text-xl leading-none">☰</span>
+        </button>
+      </div>
     </div>
 
     <!-- Menú Móvil Desplegable -->
     <div id="mobile-menu" class="hidden lg:hidden border-t border-gray-100 bg-white px-4 py-3 space-y-1 shadow-md">
+      <div id="m-user-banner" class="hidden mb-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-between">
+        <div>
+          <p id="m-user-name" class="text-xs font-bold text-gray-900">Usuario</p>
+          <p id="m-user-role" class="text-[10px] font-semibold text-emerald-800">Rol</p>
+        </div>
+        <button onclick="handleLogout(); toggleMobileMenu(false)" class="text-xs font-semibold text-red-600">Cerrar sesión</button>
+      </div>
       <button onclick="switchTab('inicio'); toggleMobileMenu(false)" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">Inicio</button>
       <button onclick="switchTab('nosotros'); toggleMobileMenu(false)" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">Nosotros</button>
       <button onclick="switchTab('servicios'); toggleMobileMenu(false)" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">Servicios</button>
@@ -179,7 +186,11 @@
       <button onclick="switchTab('contacto'); toggleMobileMenu(false)" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">Contacto</button>
       <button onclick="switchTab('mis-espacios'); toggleMobileMenu(false)" id="m-nav-mis-espacios" class="hidden w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">Mis Espacios</button>
       <button onclick="switchTab('pedidos'); toggleMobileMenu(false)" id="m-nav-pedidos" class="hidden w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-sky-800 bg-sky-50">Pedidos</button>
+      <button onclick="switchTab('usuarios'); toggleMobileMenu(false)" id="m-nav-usuarios" class="hidden w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-purple-800 bg-purple-50">Panel Usuarios</button>
       <button onclick="switchTab('admin'); toggleMobileMenu(false)" id="m-nav-admin" class="hidden w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-amber-800 bg-amber-100">Panel Admin</button>
+      <button id="m-login-btn" onclick="openLoginModal(); toggleMobileMenu(false)" class="block w-full text-center mt-2 px-3 py-2 rounded-lg text-sm font-semibold text-white" style="background-color: var(--brand-color);">
+        👤 Ingresar con Usuario
+      </button>
     </div>
   </header>
 
@@ -193,7 +204,7 @@
         <div id="hero-carousel" class="rounded-2xl overflow-hidden shadow-lg relative min-h-[380px] sm:min-h-[450px] bg-slate-900 select-none">
           <!-- Slides -->
           <div class="relative w-full h-[380px] sm:h-[450px]">
-            <!-- Slide 1: Contenido del cuadro verde anterior -->
+            <!-- Slide 1 -->
             <div class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-100 z-10 flex items-center justify-center text-center text-white" style="background: linear-gradient(125deg, var(--brand-color) 0%, #0F2921 100%);">
               <img
                 src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80"
@@ -223,7 +234,7 @@
               </div>
             </div>
 
-            <!-- Slide 2: Urnas para Cenizas -->
+            <!-- Slide 2 -->
             <div class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none z-0 flex items-center justify-center text-center text-white bg-slate-900">
               <img
                 src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1600&q=80"
@@ -247,7 +258,7 @@
               </div>
             </div>
 
-            <!-- Slide 3: Mausoleos y Prevención -->
+            <!-- Slide 3 -->
             <div class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none z-0 flex items-center justify-center text-center text-white bg-slate-900">
               <img
                 src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1600&q=80"
@@ -272,17 +283,9 @@
             </div>
           </div>
 
-          <!-- Flecha Izquierda -->
-          <button onclick="prevSlide()" aria-label="Anterior" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/30 hover:bg-black/55 text-white flex items-center justify-center text-2xl sm:text-3xl leading-none transition">
-            ‹
-          </button>
+          <button onclick="prevSlide()" aria-label="Anterior" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/30 hover:bg-black/55 text-white flex items-center justify-center text-2xl sm:text-3xl leading-none transition">‹</button>
+          <button onclick="nextSlide()" aria-label="Siguiente" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/30 hover:bg-black/55 text-white flex items-center justify-center text-2xl sm:text-3xl leading-none transition">›</button>
 
-          <!-- Flecha Derecha -->
-          <button onclick="nextSlide()" aria-label="Siguiente" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/30 hover:bg-black/55 text-white flex items-center justify-center text-2xl sm:text-3xl leading-none transition">
-            ›
-          </button>
-
-          <!-- Indicadores (Puntos) -->
           <div class="absolute bottom-3 inset-x-0 z-20 flex justify-center gap-2">
             <button onclick="goToSlide(0)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-white transition"></button>
             <button onclick="goToSlide(1)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/50 hover:bg-white/80 transition"></button>
@@ -315,7 +318,7 @@
         </button>
       </div>
 
-      <!-- Servicios Destacados con Imágenes -->
+      <!-- Servicios Destacados -->
       <div class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -327,12 +330,7 @@
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           <article class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition flex flex-col">
-            <img
-              src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"
-              onerror="this.src='https://placehold.co/900x520/1B4D3E/FFFFFF?text=Nichos+en+Pabellon'"
-              alt="Nichos en pabellón"
-              class="w-full h-44 object-cover"
-            />
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://placehold.co/900x520/1B4D3E/FFFFFF?text=Nichos+en+Pabellon'" alt="Nichos en pabellón" class="w-full h-44 object-cover" />
             <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
               <div class="space-y-1.5">
                 <h4 class="font-serif-title font-bold text-lg text-gray-900">Nichos en Pabellón</h4>
@@ -343,12 +341,7 @@
           </article>
 
           <article class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition flex flex-col">
-            <img
-              src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=900&q=80"
-              onerror="this.src='https://placehold.co/900x520/1B4D3E/FFFFFF?text=Mausoleos+Familiares'"
-              alt="Mausoleos familiares"
-              class="w-full h-44 object-cover"
-            />
+            <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://placehold.co/900x520/1B4D3E/FFFFFF?text=Mausoleos+Familiares'" alt="Mausoleos familiares" class="w-full h-44 object-cover" />
             <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
               <div class="space-y-1.5">
                 <h4 class="font-serif-title font-bold text-lg text-gray-900">Mausoleos Familiares</h4>
@@ -359,12 +352,7 @@
           </article>
 
           <article class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition flex flex-col">
-            <img
-              src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=80"
-              onerror="this.src='https://placehold.co/900x520/1B4D3E/FFFFFF?text=Cremacion+y+Florería'"
-              alt="Cremación y florería"
-              class="w-full h-44 object-cover"
-            />
+            <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://placehold.co/900x520/1B4D3E/FFFFFF?text=Cremacion+y+Florería'" alt="Cremación y florería" class="w-full h-44 object-cover" />
             <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
               <div class="space-y-1.5">
                 <h4 class="font-serif-title font-bold text-lg text-gray-900">Cremación y Columbario</h4>
@@ -376,14 +364,9 @@
         </div>
       </div>
 
-      <!-- Banner de Prevención y Acompañamiento -->
+      <!-- Banner de Prevención -->
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden grid md:grid-cols-2 items-center">
-        <img
-          src="https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1000&q=80"
-          onerror="this.src='https://placehold.co/1000x600/E5E7EB/1F2937?text=Jardin+de+Paz'"
-          alt="Naturaleza y paz en el camposanto"
-          class="w-full h-56 md:h-full object-cover"
-        />
+        <img src="https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1000&q=80" onerror="this.src='https://placehold.co/1000x600/E5E7EB/1F2937?text=Jardin+de+Paz'" alt="Naturaleza y paz en el camposanto" class="w-full h-56 md:h-full object-cover" />
         <div class="p-6 sm:p-8 space-y-3">
           <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800">Recordar con Esperanza</span>
           <h3 class="font-serif-title text-xl sm:text-2xl font-bold text-gray-900">El amor por la familia es un vínculo eterno</h3>
@@ -410,7 +393,6 @@
             <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-gray-900">Mapa Interactivo de Pabellones</h2>
             <p class="text-xs sm:text-sm text-gray-500">Fila <strong>A</strong> en la base (inferior). Los nichos se ordenan de izquierda a derecha.</p>
           </div>
-          <!-- Filtros -->
           <div class="flex flex-wrap gap-2">
             <select id="filter-status" onchange="renderMap()" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-600">
               <option value="ALL">Todos los estados</option>
@@ -427,43 +409,18 @@
           </div>
         </div>
 
-        <!-- Imagen editable del plano / croquis del camposanto (solo admin puede editar) -->
+        <!-- Imagen editable del plano -->
         <div id="map-banner-container" class="space-y-3">
           <div class="relative rounded-xl overflow-hidden border border-gray-200 bg-white">
-            <!-- Contenedor proporcional para mantener alineadas las zonas clicables sobre la imagen -->
             <div id="map-interactive-wrapper" class="relative w-full max-w-md mx-auto">
-              <img
-                id="map-banner-img"
-                src=""
-                alt="Plano general de pabellones - Nuestro Cementerio Cullpa Alta"
-                class="hidden w-full h-auto block object-contain bg-white"
-              />
-              <!-- Zonas clicables (P1, T2, T1, M1, Zona Plegaria, SS.HH.) -->
+              <img id="map-banner-img" src="" alt="Plano general de pabellones - Nuestro Cementerio Cullpa Alta" class="hidden w-full h-auto block object-contain bg-white" />
               <div id="map-hotspots-layer" class="hidden absolute inset-0 pointer-events-none">
-                <button type="button" data-zone="P1" onclick="selectMapZone('P1')" title="P1 — Pabellón"
-                  class="map-hotspot pointer-events-auto absolute top-[23.5%] left-[19.5%] w-[32.5%] h-[9.5%] rounded-lg border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer">
-                  <span class="sr-only">P1 Pabellón</span>
-                </button>
-                <button type="button" data-zone="T2" onclick="selectMapZone('T2')" title="T2 — Tumba Tierra"
-                  class="map-hotspot pointer-events-auto absolute top-[33.8%] left-[35%] w-[15%] h-[6.2%] rounded-lg border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer">
-                  <span class="sr-only">T2 Tumba Tierra</span>
-                </button>
-                <button type="button" data-zone="T1" onclick="selectMapZone('T1')" title="T1 — Tumba Tierra"
-                  class="map-hotspot pointer-events-auto absolute top-[41%] left-[30%] w-[21%] h-[11.5%] rounded-lg border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer">
-                  <span class="sr-only">T1 Tumba Tierra</span>
-                </button>
-                <button type="button" data-zone="M1" onclick="selectMapZone('M1')" title="M1 — Mausoleo"
-                  class="map-hotspot pointer-events-auto absolute top-[38.8%] left-[57.5%] w-[18.5%] h-[16.5%] rounded-lg border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer">
-                  <span class="sr-only">M1 Mausoleo</span>
-                </button>
-                <button type="button" data-zone="ZONA_PLEGARIA" onclick="selectMapZone('ZONA_PLEGARIA')" title="Zona de plegaria"
-                  class="map-hotspot pointer-events-auto absolute top-[57.2%] left-[37.2%] w-[17.5%] h-[7%] rounded-md border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer">
-                  <span class="sr-only">Zona de plegaria</span>
-                </button>
-                <button type="button" data-zone="SSHH" onclick="selectMapZone('SSHH')" title="SS.HH."
-                  class="map-hotspot pointer-events-auto absolute top-[56.8%] left-[67.8%] w-[10%] h-[4.8%] rounded-md border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer">
-                  <span class="sr-only">SS.HH.</span>
-                </button>
+                <button type="button" data-zone="P1" onclick="selectMapZone('P1')" title="P1 — Pabellón" class="map-hotspot pointer-events-auto absolute top-[23.5%] left-[19.5%] w-[32.5%] h-[9.5%] rounded-lg border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer"><span class="sr-only">P1 Pabellón</span></button>
+                <button type="button" data-zone="T2" onclick="selectMapZone('T2')" title="T2 — Tumba Tierra" class="map-hotspot pointer-events-auto absolute top-[33.8%] left-[35%] w-[15%] h-[6.2%] rounded-lg border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer"><span class="sr-only">T2 Tumba Tierra</span></button>
+                <button type="button" data-zone="T1" onclick="selectMapZone('T1')" title="T1 — Tumba Tierra" class="map-hotspot pointer-events-auto absolute top-[41%] left-[30%] w-[21%] h-[11.5%] rounded-lg border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer"><span class="sr-only">T1 Tumba Tierra</span></button>
+                <button type="button" data-zone="M1" onclick="selectMapZone('M1')" title="M1 — Mausoleo" class="map-hotspot pointer-events-auto absolute top-[38.8%] left-[57.5%] w-[18.5%] h-[16.5%] rounded-lg border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer"><span class="sr-only">M1 Mausoleo</span></button>
+                <button type="button" data-zone="ZONA_PLEGARIA" onclick="selectMapZone('ZONA_PLEGARIA')" title="Zona de plegaria" class="map-hotspot pointer-events-auto absolute top-[57.2%] left-[37.2%] w-[17.5%] h-[7%] rounded-md border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer"><span class="sr-only">Zona de plegaria</span></button>
+                <button type="button" data-zone="SSHH" onclick="selectMapZone('SSHH')" title="SS.HH." class="map-hotspot pointer-events-auto absolute top-[56.8%] left-[67.8%] w-[10%] h-[4.8%] rounded-md border-2 border-transparent hover:border-amber-300/80 hover:bg-white/15 active:scale-95 transition cursor-pointer"><span class="sr-only">SS.HH.</span></button>
               </div>
             </div>
 
@@ -473,9 +430,7 @@
               <p class="text-[11px] mt-1">El administrador puede subir la imagen del plano con el botón <strong>Cambiar imagen</strong>.</p>
             </div>
             <div id="map-banner-actions" class="hidden absolute bottom-2 right-2 flex items-center gap-1.5 z-20">
-              <button type="button" id="map-banner-delete-btn" onclick="handleDeleteMapBanner()" class="hidden bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">
-                🗑️ Eliminar
-              </button>
+              <button type="button" id="map-banner-delete-btn" onclick="handleDeleteMapBanner()" class="hidden bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">🗑️ Eliminar</button>
               <label class="cursor-pointer bg-slate-900/85 hover:bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">
                 📷 Cambiar imagen
                 <input type="file" id="map-banner-input" accept="image/*" onchange="handleMapBannerUpload(event)" class="hidden">
@@ -483,7 +438,6 @@
             </div>
           </div>
 
-          <!-- Resultado inferior al presionar una zona del mapa -->
           <div id="map-selected-zone-info" class="rounded-2xl border border-gray-200 bg-white shadow-sm px-4 py-4 flex items-center gap-3.5">
             <span id="map-zone-dot" class="w-4 h-4 rounded-full bg-emerald-700 shrink-0"></span>
             <div>
@@ -493,7 +447,6 @@
             </div>
           </div>
 
-          <!-- Leyenda rápida clicable (sincronizada con la imagen) -->
           <div class="space-y-2 pt-1">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Leyenda (también puedes presionar aquí)</p>
             <div class="grid grid-cols-2 gap-2">
@@ -525,7 +478,6 @@
           </div>
         </div>
 
-        <!-- Selector de Pabellones / Zonas -->
         <div class="pt-3 border-t border-gray-100 space-y-3">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Disponible</span>
@@ -536,7 +488,7 @@
         </div>
       </div>
 
-      <!-- Estructura Arquitectónica del Pabellón + Corredor de Nichos -->
+      <!-- Estructura Arquitectónica del Pabellón -->
       <div id="pabellon-corredor-card" class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-2">
           <h3 id="current-zone-label" class="font-bold text-sm sm:text-base text-gray-900 uppercase tracking-wide">Pabellón</h3>
@@ -547,9 +499,7 @@
           <div class="pabellon-cornisa"></div>
           <div class="pabellon-estructura">
             <div class="corredor-scroll pb-2">
-              <div id="map-grid" class="space-y-1.5 min-w-max">
-                <!-- Renderizado dinámicamente -->
-              </div>
+              <div id="map-grid" class="space-y-1.5 min-w-max"></div>
             </div>
           </div>
           <div class="pabellon-vereda"></div>
@@ -558,34 +508,29 @@
 
       <!-- Panel de Detalle del Nicho Seleccionado -->
       <div id="nicho-detail-card" class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <!-- Imagen superior del nicho -->
         <div id="detail-image-box" class="relative h-44 sm:h-52 bg-white flex items-center justify-center overflow-hidden border-b border-gray-200 p-1">
-            <img id="detail-img" src="" alt="Vista del nicho" class="hidden w-full h-full object-contain bg-white" />
-            <div id="detail-img-placeholder" class="text-center px-4 text-gray-400">
-              <p class="text-2xl mb-1">🏛️</p>
-              <p class="text-xs">Sin imagen asignada</p>
-            </div>
-            <div id="detail-photo-actions" class="hidden absolute bottom-2 right-2 flex items-center gap-1.5">
-              <button type="button" id="detail-delete-img-btn" onclick="handleDeleteDetailImage()" class="hidden bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">
-                🗑️ Eliminar
-              </button>
-              <label class="cursor-pointer bg-slate-900/85 hover:bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">
-                📷 Cambiar foto
-                <input type="file" id="detail-image-input" accept="image/*" onchange="handleDetailImageUpload(event)" class="hidden">
-              </label>
-            </div>
+          <img id="detail-img" src="" alt="Vista del nicho" class="hidden w-full h-full object-contain bg-white" />
+          <div id="detail-img-placeholder" class="text-center px-4 text-gray-400">
+            <p class="text-2xl mb-1">🏛️</p>
+            <p class="text-xs">Sin imagen asignada</p>
           </div>
-
-          <div id="nicho-detail-content" class="p-4 sm:p-5">
-            <div class="text-center py-6 text-gray-400 text-sm">
-              Selecciona un nicho en el mapa para ver su información, precio y fotografía.
-            </div>
+          <div id="detail-photo-actions" class="hidden absolute bottom-2 right-2 flex items-center gap-1.5">
+            <button type="button" id="detail-delete-img-btn" onclick="handleDeleteDetailImage()" class="hidden bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">🗑️ Eliminar</button>
+            <label class="cursor-pointer bg-slate-900/85 hover:bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">
+              📷 Cambiar foto
+              <input type="file" id="detail-image-input" accept="image/*" onchange="handleDetailImageUpload(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+        <div id="nicho-detail-content" class="p-4 sm:p-5">
+          <div class="text-center py-6 text-gray-400 text-sm">
+            Selecciona un nicho en el mapa para ver su información, precio y fotografía.
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SECCIÓN 3: MIS ESPACIOS (CLIENTE) ==================== -->
+    <!-- ==================== SECCIÓN 3: MIS ESPACIOS ==================== -->
     <section id="tab-mis-espacios" class="tab-section hidden space-y-4">
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -595,24 +540,16 @@
           </div>
           <div class="w-full sm:w-80">
             <div class="relative">
-              <input
-                type="text"
-                id="search-mis-espacios"
-                oninput="renderMyNichos()"
-                placeholder="Buscar por nombre del difunto..."
-                class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600"
-              />
+              <input type="text" id="search-mis-espacios" oninput="renderMyNichos()" placeholder="Buscar por nombre del difunto..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600" />
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
             </div>
           </div>
         </div>
-        <div id="my-nichos-list" class="space-y-5">
-          <!-- Renderizado dinámicamente en tablas independientes por pabellón -->
-        </div>
+        <div id="my-nichos-list" class="space-y-5"></div>
       </div>
     </section>
 
-    <!-- ==================== NUEVA SECCIÓN: NOSOTROS ==================== -->
+    <!-- ==================== SECCIÓN: NOSOTROS ==================== -->
     <section id="tab-nosotros" class="tab-section hidden space-y-6">
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-10 space-y-4">
         <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800">Nuestra Historia</span>
@@ -637,12 +574,11 @@
       </div>
     </section>
 
-    <!-- ==================== NUEVA SECCIÓN: SERVICIOS ==================== -->
+    <!-- ==================== SECCIÓN: SERVICIOS ==================== -->
     <section id="tab-servicios" class="tab-section hidden space-y-6">
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8">
         <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900">Nuestros Servicios Integrales</h2>
         <p class="text-sm text-gray-500 mt-1">Soluciones pensadas para brindar tranquilidad hoy y respaldo para el mañana.</p>
-
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
           <div class="border border-gray-200 rounded-2xl p-5 hover:shadow-md transition space-y-2">
             <p class="text-2xl">🏛️</p>
@@ -680,7 +616,7 @@
       </div>
     </section>
 
-    <!-- ==================== NUEVA SECCIÓN: FORMAS DE PAGO ==================== -->
+    <!-- ==================== SECCIÓN: FORMAS DE PAGO ==================== -->
     <section id="tab-pagos" class="tab-section hidden space-y-6">
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 space-y-5">
         <div>
@@ -713,7 +649,7 @@
       </div>
     </section>
 
-    <!-- ==================== NUEVA SECCIÓN: CONTACTO ==================== -->
+    <!-- ==================== SECCIÓN: CONTACTO ==================== -->
     <section id="tab-contacto" class="tab-section hidden space-y-6">
       <div class="grid lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
@@ -734,15 +670,13 @@
             <input type="tel" required placeholder="Teléfono / WhatsApp" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
             <input type="email" placeholder="Correo electrónico (opcional)" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
             <textarea rows="3" required placeholder="¿En qué podemos ayudarte?" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
-            <button type="submit" class="w-full py-2.5 rounded-xl text-white font-semibold text-sm shadow hover:opacity-95 transition" style="background-color: var(--brand-color);">
-              Enviar Consulta
-            </button>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-white font-semibold text-sm shadow hover:opacity-95 transition" style="background-color: var(--brand-color);">Enviar Consulta</button>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SECCIÓN 3.5: PEDIDOS Y RESERVAS (24H) ==================== -->
+    <!-- ==================== SECCIÓN: PEDIDOS (24H) ==================== -->
     <section id="tab-pedidos" class="tab-section hidden space-y-4">
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -750,19 +684,14 @@
             <h2 class="font-serif-title text-xl font-bold text-gray-900">Pedidos y Reservas (Vigencia 24h)</h2>
             <p class="text-xs sm:text-sm text-gray-500 mt-1">Revisa los datos de quien reservó, el tiempo restante y completa el pago para marcar el nicho como ocupado.</p>
           </div>
-          <button onclick="checkExpiredReservations(true)" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-medium text-gray-700 transition">
-            🔄 Actualizar tiempos
-          </button>
+          <button onclick="checkExpiredReservations(true)" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-medium text-gray-700 transition">🔄 Actualizar tiempos</button>
         </div>
-        <div id="pedidos-list" class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- Renderizado dinámicamente -->
-        </div>
+        <div id="pedidos-list" class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
     </section>
 
-    <!-- ==================== SECCIÓN 4: PANEL ADMIN ==================== -->
+    <!-- ==================== SECCIÓN: PANEL ADMIN ==================== -->
     <section id="tab-admin" class="tab-section hidden space-y-6">
-      <!-- 1. Diseño y Contenido -->
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
         <h2 class="font-serif-title text-xl font-bold text-gray-900">1. Diseño y Contenido de la Página</h2>
         <form onsubmit="handleSaveSiteConfig(event)" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
@@ -778,9 +707,7 @@
             <label class="block text-xs font-medium text-gray-600 mb-1">Color Principal</label>
             <input type="color" id="cfg-color" class="w-full h-10 rounded-lg border border-gray-300 cursor-pointer p-1">
           </div>
-          <button type="submit" class="w-full px-4 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
-            Guardar Diseño
-          </button>
+          <button type="submit" class="w-full px-4 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">Guardar Diseño</button>
           <div class="sm:col-span-2 lg:col-span-4">
             <label class="block text-xs font-medium text-gray-600 mb-1">Aviso Superior (Banner)</label>
             <input type="text" id="cfg-announcement" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
@@ -788,7 +715,6 @@
         </form>
       </div>
 
-      <!-- 2. Gestionar Pabellones -->
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
         <h2 class="font-serif-title text-xl font-bold text-gray-900">2. Gestionar Pabellones / Zonas</h2>
         <form onsubmit="handleAddPabellon(event)" class="grid sm:grid-cols-12 gap-3 items-end">
@@ -801,14 +727,11 @@
             <input type="number" id="new-pabellon-rows" required min="1" max="10" value="4" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
           </div>
           <div class="sm:col-span-3">
-            <button type="submit" class="w-full px-5 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
-              + Crear Pabellón
-            </button>
+            <button type="submit" class="w-full px-5 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">+ Crear Pabellón</button>
           </div>
         </form>
       </div>
 
-      <!-- 3. Agregar Nicho / Mausoleo -->
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
         <div>
           <h2 class="font-serif-title text-xl font-bold text-gray-900">3. Agregar Nuevo Nicho / Mausoleo</h2>
@@ -817,9 +740,7 @@
         <form id="add-nicho-form" onsubmit="handleAddNicho(event)" class="grid sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
           <div>
             <label class="block text-xs font-medium text-gray-600 mb-1">Pabellón / Zona *</label>
-            <select id="new-zone" onchange="updateSuggestedCode()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
-              <!-- Se llena dinámicamente -->
-            </select>
+            <select id="new-zone" onchange="updateSuggestedCode()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none"></select>
           </div>
           <div>
             <label class="block text-xs font-medium text-gray-600 mb-1">Fila (A = abajo) *</label>
@@ -848,17 +769,111 @@
             <label class="block text-xs font-medium text-gray-600 mb-1">Costo (S/) *</label>
             <input type="number" id="new-price" required min="100" step="50" value="3200" placeholder="3200" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
           </div>
+          <button type="submit" class="w-full px-4 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">+ Agregar Espacio</button>
+        </form>
+      </div>
+
+      <div class="space-y-4">
+        <h2 class="font-serif-title text-xl font-bold text-gray-900">4. Inventario Independiente por Pabellón</h2>
+        <div id="admin-tables-container" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN: PANEL USUARIOS (SOLO ADMIN) ==================== -->
+    <section id="tab-usuarios" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-gray-900">Panel de Usuarios</h2>
+            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Administra cuentas, roles y contraseñas de visitantes, socios, empleados y administradores.</p>
+          </div>
+          <span class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Solo Administrador</span>
+        </div>
+
+        <!-- Estadísticas rápidas por rol -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-center">
+            <p class="text-[11px] font-medium text-gray-500">Total</p>
+            <p id="stat-users-total" class="text-xl font-bold text-gray-900">0</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-xl p-3 text-center">
+            <p class="text-[11px] font-medium text-amber-800">Admins</p>
+            <p id="stat-users-admin" class="text-xl font-bold text-amber-900">0</p>
+          </div>
+          <div class="bg-sky-50 border border-sky-100 rounded-xl p-3 text-center">
+            <p class="text-[11px] font-medium text-sky-800">Empleados</p>
+            <p id="stat-users-empleado" class="text-xl font-bold text-sky-900">0</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 text-center">
+            <p class="text-[11px] font-medium text-emerald-800">Socios</p>
+            <p id="stat-users-cliente" class="text-xl font-bold text-emerald-900">0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center col-span-2 sm:col-span-1">
+            <p class="text-[11px] font-medium text-slate-600">Visitantes</p>
+            <p id="stat-users-visitante" class="text-xl font-bold text-slate-800">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario para agregar nuevo usuario -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+        <h3 class="font-serif-title text-lg font-bold text-gray-900">1. Registrar Nuevo Usuario</h3>
+        <form onsubmit="handleAddUser(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Nombre completo *</label>
+            <input type="text" id="new-user-name" required placeholder="Ej: Ana Torres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Usuario (login) *</label>
+            <input type="text" id="new-user-username" required placeholder="Ej: anatorres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Contraseña *</label>
+            <input type="text" id="new-user-password" required placeholder="Ej: clave123" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Rol *</label>
+            <select id="new-user-role" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="visitante">Visitante</option>
+              <option value="cliente">Socio</option>
+              <option value="empleado">Empleado</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
           <button type="submit" class="w-full px-4 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
-            + Agregar Espacio
+            + Crear Usuario
           </button>
         </form>
       </div>
 
-      <!-- 4. Tablas Independientes por Pabellón -->
-      <div class="space-y-4">
-        <h2 class="font-serif-title text-xl font-bold text-gray-900">4. Inventario Independiente por Pabellón</h2>
-        <div id="admin-tables-container" class="space-y-5">
-          <!-- Renderizado dinámicamente -->
+      <!-- Tabla editable de usuarios -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="font-bold text-gray-900 text-sm sm:text-base">2. Lista y Gestión de Usuarios</h3>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="filter-user-search" oninput="renderUsersPanel()" placeholder="Buscar nombre o usuario..." class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+            <select id="filter-user-role" onchange="renderUsersPanel()" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="ALL">Todos los roles</option>
+              <option value="admin">Administrador</option>
+              <option value="empleado">Empleado</option>
+              <option value="cliente">Socio</option>
+              <option value="visitante">Visitante</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-white text-gray-500 uppercase tracking-wider text-[10px] border-b border-gray-100">
+              <tr>
+                <th class="px-3 py-2.5">Nombre Completo</th>
+                <th class="px-3 py-2.5">Usuario</th>
+                <th class="px-3 py-2.5">Contraseña</th>
+                <th class="px-3 py-2.5">Rol</th>
+                <th class="px-3 py-2.5 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -868,6 +883,56 @@
   <footer class="bg-white border-t border-gray-200 py-5 px-4 text-center text-xs text-gray-500 mt-auto">
     © 2026 <span id="footer-title" class="font-semibold text-gray-700">Esperanza Eterna</span> — Sistema de Gestión de Camposanto.
   </footer>
+
+  <!-- ==================== MODAL DE INICIO DE SESIÓN ==================== -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="font-serif-title text-xl font-bold text-gray-900">Iniciar Sesión</h3>
+          <p class="text-xs text-gray-500 mt-0.5">Ingresa con tu cuenta según tu perfil.</p>
+        </div>
+        <button onclick="closeLoginModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Usuario *</label>
+          <input type="text" id="login-username" required placeholder="Ej: admin, empleado, socio, visitante" autocomplete="username" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Contraseña *</label>
+          <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+        <p id="login-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
+          Ingresar al Sistema
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-gray-100 space-y-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Acceso rápido (Usuarios de prueba)</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="quickLogin('admin')" class="text-left px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 transition">
+            <p class="text-xs font-bold text-amber-900">👑 Administrador</p>
+            <p class="text-[10px] text-amber-700">admin / admin123</p>
+          </button>
+          <button type="button" onclick="quickLogin('empleado')" class="text-left px-3 py-2 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 transition">
+            <p class="text-xs font-bold text-sky-900">🧑‍💼 Empleado</p>
+            <p class="text-[10px] text-sky-700">empleado / emp123</p>
+          </button>
+          <button type="button" onclick="quickLogin('socio')" class="text-left px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition">
+            <p class="text-xs font-bold text-emerald-900">🤝 Socio</p>
+            <p class="text-[10px] text-emerald-700">socio / socio123</p>
+          </button>
+          <button type="button" onclick="quickLogin('visitante')" class="text-left px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 transition">
+            <p class="text-xs font-bold text-gray-800">🙋 Visitante</p>
+            <p class="text-[10px] text-gray-500">visitante / vis123</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal de Reserva / Compra -->
   <div id="purchase-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
@@ -897,7 +962,7 @@
   <!-- Notificación Toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg"></div>
 
-  <!-- Modal / Formulario para Confirmar Pago (Datos del Difunto + Acta de Defunción) -->
+  <!-- Modal Confirmar Pago -->
   <div id="confirm-payment-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gray-100 pb-3">
@@ -931,36 +996,48 @@
         </div>
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="closeConfirmPaymentModal()" class="flex-1 px-4 py-2.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50">Cancelar</button>
-          <button type="submit" class="flex-1 px-4 py-2.5 rounded-lg text-white text-sm font-semibold shadow hover:opacity-95" style="background-color: var(--brand-color);">
-            ✅ Confirmar y Generar
-          </button>
+          <button type="submit" class="flex-1 px-4 py-2.5 rounded-lg text-white text-sm font-semibold shadow hover:opacity-95" style="background-color: var(--brand-color);">✅ Confirmar y Generar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal de Boleta / Factura (Imprimir y Enviar por WhatsApp) -->
+  <!-- Modal de Boleta / Factura -->
   <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-gray-100 pb-2 print:hidden">
         <h3 class="font-serif-title text-lg font-bold text-gray-900">Comprobante de Pago</h3>
         <button onclick="closeReceiptModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
       </div>
-      <div id="receipt-content" class="border border-gray-200 rounded-xl p-4 space-y-3 text-sm bg-gray-50/60">
-        <!-- Renderizado dinámicamente -->
-      </div>
+      <div id="receipt-content" class="border border-gray-200 rounded-xl p-4 space-y-3 text-sm bg-gray-50/60"></div>
       <div class="flex flex-col sm:flex-row gap-2 pt-1 print:hidden">
-        <button type="button" onclick="sendReceiptWhatsApp()" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
-          📲 Enviar por WhatsApp
-        </button>
-        <button type="button" onclick="printReceipt()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition">
-          🖨️ Imprimir
-        </button>
+        <button type="button" onclick="sendReceiptWhatsApp()" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">📲 Enviar por WhatsApp</button>
+        <button type="button" onclick="printReceipt()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition">🖨️ Imprimir</button>
       </div>
     </div>
   </div>
 
   <script>
+    // ==================== USUARIOS PREDEFINIDOS ====================
+    const DEFAULT_USERS = [
+      { id: 'U1', username: 'admin', password: 'admin123', name: 'Administrador General', role: 'admin', roleLabel: 'Administrador' },
+      { id: 'U2', username: 'empleado', password: 'emp123', name: 'Empleado de Atención', role: 'empleado', roleLabel: 'Empleado' },
+      { id: 'U3', username: 'socio', password: 'socio123', name: 'Socio Registrado', role: 'cliente', roleLabel: 'Socio' },
+      { id: 'U4', username: 'visitante', password: 'vis123', name: 'Visitante Invitado', role: 'visitante', roleLabel: 'Visitante' }
+    ];
+    let usersDB = JSON.parse(localStorage.getItem('ee_users')) || DEFAULT_USERS.map(u => ({ ...u }));
+
+    const ROLE_LABELS = {
+      admin: 'Administrador',
+      empleado: 'Empleado',
+      cliente: 'Socio',
+      visitante: 'Visitante'
+    };
+
+    function saveUsersDB() {
+      localStorage.setItem('ee_users', JSON.stringify(usersDB));
+    }
+
     // ==================== DATOS POR DEFECTO ====================
     const DEFAULT_CONFIG = {
       title: 'Esperanza Eterna',
@@ -1008,7 +1085,8 @@
     };
     let nichos = JSON.parse(localStorage.getItem('ee_nichos')) || [...DEFAULT_NICHOS];
     let pedidos = JSON.parse(localStorage.getItem('ee_pedidos')) || [];
-    let currentRole = 'visitante';
+    let currentUser = JSON.parse(localStorage.getItem('ee_current_user')) || null;
+    let currentRole = currentUser ? currentUser.role : 'visitante';
     let activeZone = pabellones[0] || '';
     let selectedNichoId = null;
 
@@ -1020,6 +1098,90 @@
       localStorage.setItem('ee_pedidos', JSON.stringify(pedidos));
     }
 
+    // ==================== AUTENTICACIÓN (LOGIN / LOGOUT) ====================
+    function openLoginModal() {
+      const errEl = document.getElementById('login-error');
+      if (errEl) errEl.classList.add('hidden');
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('login-username').focus(), 50);
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const userVal = document.getElementById('login-username').value.trim().toLowerCase();
+      const passVal = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+
+      const found = usersDB.find(u => u.username.toLowerCase() === userVal && u.password === passVal);
+      if (!found) {
+        errEl.textContent = 'Usuario o contraseña incorrectos. Prueba con admin, empleado, socio o visitante.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentUser = { username: found.username, name: found.name, role: found.role, roleLabel: found.roleLabel || ROLE_LABELS[found.role] };
+      localStorage.setItem('ee_current_user', JSON.stringify(currentUser));
+      closeLoginModal();
+      updateAuthUI();
+      setRole(found.role, true);
+      showToast(`Bienvenido, ${found.name} (${currentUser.roleLabel}).`);
+    }
+
+    function quickLogin(username) {
+      const found = usersDB.find(u => u.username === username);
+      if (!found) return;
+      document.getElementById('login-username').value = found.username;
+      document.getElementById('login-password').value = found.password;
+      currentUser = { username: found.username, name: found.name, role: found.role, roleLabel: found.roleLabel || ROLE_LABELS[found.role] };
+      localStorage.setItem('ee_current_user', JSON.stringify(currentUser));
+      closeLoginModal();
+      updateAuthUI();
+      setRole(found.role, true);
+      showToast(`Sesión iniciada como ${currentUser.roleLabel}.`);
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem('ee_current_user');
+      updateAuthUI();
+      setRole('visitante', true);
+      showToast('Has cerrado sesión correctamente.');
+    }
+
+    function updateAuthUI() {
+      const loginBtn = document.getElementById('header-login-btn');
+      const userInfo = document.getElementById('header-user-info');
+      const displayName = document.getElementById('user-display-name');
+      const mLoginBtn = document.getElementById('m-login-btn');
+      const mUserBanner = document.getElementById('m-user-banner');
+      const mUserName = document.getElementById('m-user-name');
+      const mUserRole = document.getElementById('m-user-role');
+
+      if (currentUser) {
+        loginBtn?.classList.add('hidden');
+        userInfo?.classList.remove('hidden');
+        userInfo?.classList.add('flex');
+        if (displayName) displayName.textContent = currentUser.name;
+        mLoginBtn?.classList.add('hidden');
+        mUserBanner?.classList.remove('hidden');
+        if (mUserName) mUserName.textContent = currentUser.name;
+        if (mUserRole) mUserRole.textContent = currentUser.roleLabel;
+      } else {
+        loginBtn?.classList.remove('hidden');
+        userInfo?.classList.add('hidden');
+        userInfo?.classList.remove('flex');
+        mLoginBtn?.classList.remove('hidden');
+        mUserBanner?.classList.add('hidden');
+      }
+    }
+
+    // ==================== PEDIDOS Y NOTIFICACIONES ====================
     function updatePedidosBadge() {
       const badge = document.getElementById('pedidos-badge');
       if (!badge) return;
@@ -1087,51 +1249,18 @@
       toast.textContent = message;
       toast.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3200);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
     }
 
     const MAP_ZONES_DATA = {
-      P1: {
-        code: 'P1',
-        name: 'Pabellón',
-        desc: 'Pabellón de nichos — Nuestro Cementerio Cullpa Alta.',
-        color: '#0B6B3A'
-      },
-      M1: {
-        code: 'M1',
-        name: 'Mausoleo',
-        desc: 'Área de mausoleos familiares — Nuestro Cementerio Cullpa Alta.',
-        color: '#1E8A45'
-      },
-      T1: {
-        code: 'T1',
-        name: 'Tumba Tierra',
-        desc: 'Sector T1 de sepultura en tierra — Nuestro Cementerio Cullpa Alta.',
-        color: '#73B334'
-      },
-      T2: {
-        code: 'T2',
-        name: 'Tumba Tierra',
-        desc: 'Sector T2 de sepultura en tierra — Nuestro Cementerio Cullpa Alta.',
-        color: '#73B334'
-      },
-      ZONA_PLEGARIA: {
-        code: 'ZONA PLEGARIA',
-        name: 'Zona de plegaria',
-        desc: 'Espacio de oración y conmemoración — Nuestro Cementerio Cullpa Alta.',
-        color: '#0EA5E9'
-      },
-      SSHH: {
-        code: 'SS.HH.',
-        name: 'SS.HH.',
-        desc: 'Servicios higiénicos para visitantes — Nuestro Cementerio Cullpa Alta.',
-        color: '#F59E0B'
-      }
+      P1: { code: 'P1', name: 'Pabellón', desc: 'Pabellón de nichos — Nuestro Cementerio Cullpa Alta.', color: '#0B6B3A' },
+      M1: { code: 'M1', name: 'Mausoleo', desc: 'Área de mausoleos familiares — Nuestro Cementerio Cullpa Alta.', color: '#1E8A45' },
+      T1: { code: 'T1', name: 'Tumba Tierra', desc: 'Sector T1 de sepultura en tierra — Nuestro Cementerio Cullpa Alta.', color: '#73B334' },
+      T2: { code: 'T2', name: 'Tumba Tierra', desc: 'Sector T2 de sepultura en tierra — Nuestro Cementerio Cullpa Alta.', color: '#73B334' },
+      ZONA_PLEGARIA: { code: 'ZONA PLEGARIA', name: 'Zona de plegaria', desc: 'Espacio de oración y conmemoración — Nuestro Cementerio Cullpa Alta.', color: '#0EA5E9' },
+      SSHH: { code: 'SS.HH.', name: 'SS.HH.', desc: 'Servicios higiénicos para visitantes — Nuestro Cementerio Cullpa Alta.', color: '#F59E0B' }
     };
 
-    // Relación bidireccional entre las zonas del plano y los pabellones inferiores
     const ZONE_TO_PABELLON = {
       P1: 'P1 Pabellón',
       T1: 'T1 Tumba Tierra',
@@ -1159,7 +1288,6 @@
       if (nameEl) nameEl.textContent = zone.name;
       if (descEl) descEl.textContent = `Código: ${zone.code}`;
 
-      // Resaltar zona activa sobre la imagen con borde amarillo/ámbar
       document.querySelectorAll('.map-hotspot').forEach(btn => {
         const isActive = btn.dataset.zone === zoneKey;
         btn.classList.toggle('border-amber-400', isActive);
@@ -1168,7 +1296,6 @@
         btn.classList.toggle('border-transparent', !isActive);
       });
 
-      // Resaltar botón activo en la leyenda
       document.querySelectorAll('.map-legend-btn').forEach(btn => {
         const isActive = btn.dataset.legend === zoneKey;
         btn.classList.toggle('bg-emerald-50', isActive);
@@ -1177,7 +1304,6 @@
         btn.classList.toggle('border-gray-200', !isActive);
       });
 
-      // Sincronizar con la pestaña y corredor de nichos inferior
       const corredorCard = document.getElementById('pabellon-corredor-card');
       const detailCard = document.getElementById('nicho-detail-card');
       const isNonPabellonZone = zoneKey === 'ZONA_PLEGARIA' || zoneKey === 'SSHH';
@@ -1194,9 +1320,7 @@
         }
       }
 
-      if (!silent) {
-        showToast(`Zona seleccionada: ${zone.code} (${zone.name})`);
-      }
+      if (!silent) showToast(`Zona seleccionada: ${zone.code} (${zone.name})`);
     }
 
     function renderMapBanner() {
@@ -1271,11 +1395,8 @@
     function toggleMobileMenu(forceState) {
       const menu = document.getElementById('mobile-menu');
       if (!menu) return;
-      if (typeof forceState === 'boolean') {
-        menu.classList.toggle('hidden', !forceState);
-      } else {
-        menu.classList.toggle('hidden');
-      }
+      if (typeof forceState === 'boolean') menu.classList.toggle('hidden', !forceState);
+      else menu.classList.toggle('hidden');
     }
 
     function handleContactSubmit(e) {
@@ -1284,80 +1405,234 @@
       showToast('¡Gracias por escribirnos! Un asesor se pondrá en contacto contigo pronto.');
     }
 
-    function setRole(role) {
+    function setRole(role, silent = false) {
       currentRole = role;
       const badge = document.getElementById('role-badge');
       const navMis = document.getElementById('nav-mis-espacios');
       const navPedidos = document.getElementById('nav-pedidos');
+      const navUsuarios = document.getElementById('nav-usuarios');
       const navAdmin = document.getElementById('nav-admin');
       const mNavMis = document.getElementById('m-nav-mis-espacios');
       const mNavPedidos = document.getElementById('m-nav-pedidos');
+      const mNavUsuarios = document.getElementById('m-nav-usuarios');
       const mNavAdmin = document.getElementById('m-nav-admin');
 
       if (role === 'visitante') {
-        badge.textContent = 'Visitante';
-        navMis.classList.add('hidden');
-        navPedidos.classList.add('hidden');
-        navAdmin.classList.add('hidden');
+        if (badge) badge.textContent = 'Visitante';
+        navMis?.classList.add('hidden');
+        navPedidos?.classList.add('hidden');
+        navUsuarios?.classList.add('hidden');
+        navAdmin?.classList.add('hidden');
         mNavMis?.classList.add('hidden');
         mNavPedidos?.classList.add('hidden');
+        mNavUsuarios?.classList.add('hidden');
         mNavAdmin?.classList.add('hidden');
         switchTab('inicio');
       } else if (role === 'cliente') {
-        badge.textContent = 'Socio / Cliente';
-        navMis.classList.remove('hidden');
-        navPedidos.classList.add('hidden');
-        navAdmin.classList.add('hidden');
+        if (badge) badge.textContent = 'Socio';
+        navMis?.classList.remove('hidden');
+        navPedidos?.classList.add('hidden');
+        navUsuarios?.classList.add('hidden');
+        navAdmin?.classList.add('hidden');
         mNavMis?.classList.remove('hidden');
         mNavPedidos?.classList.add('hidden');
+        mNavUsuarios?.classList.add('hidden');
         mNavAdmin?.classList.add('hidden');
         renderMyNichos();
         switchTab('mapa');
       } else if (role === 'empleado') {
-        badge.textContent = 'Empleado';
-        navMis.classList.remove('hidden');
-        navPedidos.classList.remove('hidden');
-        navAdmin.classList.add('hidden');
+        if (badge) badge.textContent = 'Empleado';
+        navMis?.classList.remove('hidden');
+        navPedidos?.classList.remove('hidden');
+        navUsuarios?.classList.add('hidden');
+        navAdmin?.classList.add('hidden');
         mNavMis?.classList.remove('hidden');
         mNavPedidos?.classList.remove('hidden');
+        mNavUsuarios?.classList.add('hidden');
         mNavAdmin?.classList.add('hidden');
         renderMyNichos();
         renderPedidos();
         switchTab('mapa');
       } else {
-        badge.textContent = 'Administrador';
-        navMis.classList.remove('hidden');
-        navPedidos.classList.remove('hidden');
-        navAdmin.classList.remove('hidden');
+        if (badge) badge.textContent = 'Administrador';
+        navMis?.classList.remove('hidden');
+        navPedidos?.classList.remove('hidden');
+        navUsuarios?.classList.remove('hidden');
+        navAdmin?.classList.remove('hidden');
         mNavMis?.classList.remove('hidden');
         mNavPedidos?.classList.remove('hidden');
+        mNavUsuarios?.classList.remove('hidden');
         mNavAdmin?.classList.remove('hidden');
         renderPedidos();
+        renderUsersPanel();
         renderAdminTable();
         switchTab('admin');
       }
       updatePedidosBadge();
       renderMapBanner();
       if (selectedNichoId) selectNicho(selectedNichoId);
-      showToast(`Cambiaste a vista de ${badge.textContent}.`);
+      if (!silent) showToast(`Cambiaste a vista de ${badge ? badge.textContent : role}.`);
     }
 
     function switchTab(tabId) {
+      if ((tabId === 'usuarios' || tabId === 'admin') && currentRole !== 'admin') {
+        showToast('Solo el administrador puede acceder a esta sección.');
+        return;
+      }
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById('tab-' + tabId);
       if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-gray-100', 'text-gray-900', 'font-semibold');
-        if (btn.dataset.tab === tabId) {
-          btn.classList.add('bg-gray-100', 'text-gray-900', 'font-semibold');
-        }
+        if (btn.dataset.tab === tabId) btn.classList.add('bg-gray-100', 'text-gray-900', 'font-semibold');
       });
 
       if (tabId === 'mapa') renderMap();
       if (tabId === 'mis-espacios') renderMyNichos();
       if (tabId === 'pedidos') renderPedidos();
+      if (tabId === 'usuarios') renderUsersPanel();
       if (tabId === 'admin') renderAdminTable();
+    }
+
+    // ==================== PANEL DE USUARIOS (SOLO ADMIN) ====================
+    function renderUsersPanel() {
+      const tbody = document.getElementById('users-table-body');
+      if (!tbody) return;
+
+      // Actualizar contadores
+      document.getElementById('stat-users-total').textContent = usersDB.length;
+      document.getElementById('stat-users-admin').textContent = usersDB.filter(u => u.role === 'admin').length;
+      document.getElementById('stat-users-empleado').textContent = usersDB.filter(u => u.role === 'empleado').length;
+      document.getElementById('stat-users-cliente').textContent = usersDB.filter(u => u.role === 'cliente').length;
+      document.getElementById('stat-users-visitante').textContent = usersDB.filter(u => u.role === 'visitante').length;
+
+      const q = (document.getElementById('filter-user-search')?.value || '').trim().toLowerCase();
+      const roleFilter = document.getElementById('filter-user-role')?.value || 'ALL';
+
+      const filtered = usersDB.filter(u => {
+        if (roleFilter !== 'ALL' && u.role !== roleFilter) return false;
+        if (!q) return true;
+        return u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-6 text-center text-gray-400 text-xs">No se encontraron usuarios.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(u => {
+        const isSelf = currentUser && currentUser.username === u.username;
+        return `
+          <tr class="border-t border-gray-100 hover:bg-gray-50">
+            <td class="px-3 py-2">
+              <input type="text" value="${(u.name || '').replace(/"/g, '&quot;')}" onchange="updateUserField('${u.id}', 'name', this.value)" class="w-40 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
+            </td>
+            <td class="px-3 py-2">
+              <input type="text" value="${(u.username || '').replace(/"/g, '&quot;')}" onchange="updateUserField('${u.id}', 'username', this.value)" class="w-28 px-2 py-1 rounded border border-gray-300 text-xs font-medium focus:ring-2 focus:ring-emerald-600 outline-none">
+            </td>
+            <td class="px-3 py-2">
+              <div class="flex items-center gap-1">
+                <input type="password" id="pwd-${u.id}" value="${(u.password || '').replace(/"/g, '&quot;')}" onchange="updateUserField('${u.id}', 'password', this.value)" class="w-28 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
+                <button type="button" onclick="togglePasswordVisibility('pwd-${u.id}')" title="Ver / Ocultar contraseña" class="px-1.5 py-1 rounded border border-gray-200 bg-white hover:bg-gray-100 text-[11px]">👁️</button>
+              </div>
+            </td>
+            <td class="px-3 py-2">
+              <select onchange="updateUserField('${u.id}', 'role', this.value)" class="px-2 py-1 rounded border border-gray-300 text-xs bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+                <option value="visitante" ${u.role === 'visitante' ? 'selected' : ''}>Visitante</option>
+                <option value="cliente" ${u.role === 'cliente' ? 'selected' : ''}>Socio</option>
+                <option value="empleado" ${u.role === 'empleado' ? 'selected' : ''}>Empleado</option>
+                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Administrador</option>
+              </select>
+            </td>
+            <td class="px-3 py-2 text-right whitespace-nowrap">
+              ${isSelf
+                ? `<span class="text-[11px] text-emerald-700 font-semibold">Sesión activa</span>`
+                : `<button onclick="deleteUser('${u.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">Eliminar</button>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleAddUser(e) {
+      e.preventDefault();
+      if (currentRole !== 'admin') return;
+      const name = document.getElementById('new-user-name').value.trim();
+      const username = document.getElementById('new-user-username').value.trim().toLowerCase();
+      const password = document.getElementById('new-user-password').value;
+      const role = document.getElementById('new-user-role').value;
+
+      if (!name || !username || !password) return;
+      if (usersDB.some(u => u.username.toLowerCase() === username)) {
+        showToast('Ya existe un usuario con ese nombre de acceso.');
+        return;
+      }
+
+      usersDB.push({
+        id: 'U' + Date.now().toString().slice(-6),
+        name,
+        username,
+        password,
+        role,
+        roleLabel: ROLE_LABELS[role] || role
+      });
+      saveUsersDB();
+      e.target.reset();
+      renderUsersPanel();
+      showToast(`Usuario "${username}" creado correctamente.`);
+    }
+
+    function updateUserField(userId, field, value) {
+      if (currentRole !== 'admin') return;
+      const u = usersDB.find(item => item.id === userId);
+      if (!u) return;
+
+      const trimmed = field === 'password' ? value : value.trim();
+      if (!trimmed) {
+        showToast('El campo no puede estar vacío.');
+        renderUsersPanel();
+        return;
+      }
+
+      if (field === 'username') {
+        const lower = trimmed.toLowerCase();
+        if (usersDB.some(item => item.id !== userId && item.username.toLowerCase() === lower)) {
+          showToast('Ese nombre de usuario ya está en uso.');
+          renderUsersPanel();
+          return;
+        }
+        u.username = lower;
+      } else if (field === 'role') {
+        u.role = trimmed;
+        u.roleLabel = ROLE_LABELS[trimmed] || trimmed;
+      } else {
+        u[field] = trimmed;
+      }
+
+      saveUsersDB();
+      renderUsersPanel();
+      showToast('Datos del usuario actualizados.');
+    }
+
+    function deleteUser(userId) {
+      if (currentRole !== 'admin') return;
+      const u = usersDB.find(item => item.id === userId);
+      if (!u) return;
+      if (currentUser && currentUser.username === u.username) {
+        showToast('No puedes eliminar tu propia sesión activa.');
+        return;
+      }
+      usersDB = usersDB.filter(item => item.id !== userId);
+      saveUsersDB();
+      renderUsersPanel();
+      showToast(`Usuario "${u.username}" eliminado.`);
     }
 
     // ==================== MAPA DE NICHOS ====================
@@ -1375,11 +1650,8 @@
       activeZone = zoneName;
       renderZoneTabs();
       renderMap();
-      // Sincronizar hacia arriba con el plano y la leyenda
       const mappedZoneKey = PABELLON_TO_ZONE[zoneName];
-      if (mappedZoneKey) {
-        selectMapZone(mappedZoneKey, false, true);
-      }
+      if (mappedZoneKey) selectMapZone(mappedZoneKey, false, true);
     }
 
     function getRowLetter(levelStr) {
@@ -1416,7 +1688,6 @@
         rowsMap[letter].push(n);
       });
 
-      // Orden inverso para que la 'A' siempre quede abajo
       const sortedRowLetters = Object.keys(rowsMap).sort((a, b) => b.localeCompare(a));
 
       grid.innerHTML = sortedRowLetters.map(letter => {
@@ -1455,12 +1726,8 @@
 
         return `
           <div class="flex items-stretch gap-1 flex-nowrap">
-            <div class="w-5 sm:w-7 shrink-0 bg-slate-700 text-white text-[9px] sm:text-xs font-bold rounded flex items-center justify-center shadow-inner sticky left-0 z-10" title="Fila ${letter}">
-              ${letter}
-            </div>
-            <div class="flex gap-1 flex-nowrap">
-              ${cellsHtml}
-            </div>
+            <div class="w-5 sm:w-7 shrink-0 bg-slate-700 text-white text-[9px] sm:text-xs font-bold rounded flex items-center justify-center shadow-inner sticky left-0 z-10" title="Fila ${letter}">${letter}</div>
+            <div class="flex gap-1 flex-nowrap">${cellsHtml}</div>
           </div>
         `;
       }).join('');
@@ -1472,7 +1739,6 @@
       const n = nichos.find(item => item.id === id);
       if (!n) return;
 
-      // Actualizar imagen superior
       const imgEl = document.getElementById('detail-img');
       const placeholder = document.getElementById('detail-img-placeholder');
       const photoActions = document.getElementById('detail-photo-actions');
@@ -1603,7 +1869,7 @@
       const n = nichos.find(item => item.id === pendingPurchaseId);
       if (n) {
         const now = Date.now();
-        const expiresAt = now + 24 * 60 * 60 * 1000; // 24 horas
+        const expiresAt = now + 24 * 60 * 60 * 1000;
         const todayStr = new Date().toISOString().split('T')[0];
         n.status = 'reservado';
         n.owner = name;
@@ -1665,19 +1931,13 @@
 
         const actionsHtml = isPendiente ? `
           <div class="flex gap-2 pt-2">
-            <button onclick="openConfirmPaymentModal('${p.id}')" class="flex-1 py-2 rounded-lg text-white text-xs font-semibold shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
-              ✅ Completar Pago
-            </button>
-            <button onclick="cancelarPedido('${p.id}')" class="px-3 py-2 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">
-              Liberar
-            </button>
+            <button onclick="openConfirmPaymentModal('${p.id}')" class="flex-1 py-2 rounded-lg text-white text-xs font-semibold shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">✅ Completar Pago</button>
+            <button onclick="cancelarPedido('${p.id}')" class="px-3 py-2 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">Liberar</button>
           </div>
         ` : isPagado ? `
           <div class="pt-2 space-y-1.5">
             ${p.deceasedName ? `<div class="text-[11px] bg-emerald-50 text-emerald-900 rounded-lg px-2.5 py-1.5 border border-emerald-100"><strong>Difunto:</strong> ${p.deceasedName} (DNI: ${p.deceasedDni || '-'})</div>` : ''}
-            <button onclick="openReceiptModal('${p.id}')" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition">
-              🧾 Ver / Enviar ${p.docType || 'Boleta'}
-            </button>
+            <button onclick="openReceiptModal('${p.id}')" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition">🧾 Ver / Enviar ${p.docType || 'Boleta'}</button>
           </div>
         ` : '';
 
@@ -1853,10 +2113,6 @@
       win.print();
     }
 
-    function completarPagoPedido(pedidoId) {
-      openConfirmPaymentModal(pedidoId);
-    }
-
     function cancelarPedido(pedidoId) {
       const p = pedidos.find(item => item.id === pedidoId);
       if (!p) return;
@@ -1886,8 +2142,7 @@
       const mine = nichos.filter(n => {
         if (n.status !== 'reservado' && n.status !== 'ocupado') return false;
         if (!query) return true;
-        const deceasedMatch = (n.deceasedName || '').toLowerCase().includes(query);
-        return deceasedMatch;
+        return (n.deceasedName || '').toLowerCase().includes(query);
       });
 
       if (!mine.length) {
@@ -1895,7 +2150,6 @@
         return;
       }
 
-      // Agrupar por pabellón independiente
       const grouped = {};
       mine.forEach(n => {
         if (!grouped[n.zone]) grouped[n.zone] = [];
@@ -1908,24 +2162,12 @@
           <tr class="border-t border-gray-100 hover:bg-gray-50">
             <td class="px-3 py-2 font-bold text-gray-900 whitespace-nowrap">${n.code}</td>
             <td class="px-3 py-2 text-gray-600 whitespace-nowrap">${n.level}</td>
-            <td class="px-3 py-2 whitespace-nowrap">
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${n.status === 'reservado' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">${n.status}</span>
-            </td>
-            <td class="px-3 py-2">
-              <input type="text" value="${(n.deceasedName || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'deceasedName', this.value)" placeholder="Nombre del difunto" class="w-40 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
-            </td>
-            <td class="px-3 py-2">
-              <input type="text" value="${(n.owner || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'owner', this.value)" placeholder="Nombre del titular" class="w-40 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
-            </td>
-            <td class="px-3 py-2">
-              <input type="tel" value="${(n.ownerPhone || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'ownerPhone', this.value)" placeholder="Teléfono" class="w-28 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
-            </td>
-            <td class="px-3 py-2">
-              <input type="text" value="${(n.ownerDni || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'ownerDni', this.value)" placeholder="DNI" class="w-24 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
-            </td>
-            <td class="px-3 py-2">
-              <input type="date" value="${n.acquiredDate || ''}" onchange="updateNichoField('${n.id}', 'acquiredDate', this.value)" class="px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
-            </td>
+            <td class="px-3 py-2 whitespace-nowrap"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${n.status === 'reservado' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">${n.status}</span></td>
+            <td class="px-3 py-2"><input type="text" value="${(n.deceasedName || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'deceasedName', this.value)" placeholder="Nombre del difunto" class="w-40 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"></td>
+            <td class="px-3 py-2"><input type="text" value="${(n.owner || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'owner', this.value)" placeholder="Nombre del titular" class="w-40 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"></td>
+            <td class="px-3 py-2"><input type="tel" value="${(n.ownerPhone || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'ownerPhone', this.value)" placeholder="Teléfono" class="w-28 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"></td>
+            <td class="px-3 py-2"><input type="text" value="${(n.ownerDni || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'ownerDni', this.value)" placeholder="DNI" class="w-24 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"></td>
+            <td class="px-3 py-2"><input type="date" value="${n.acquiredDate || ''}" onchange="updateNichoField('${n.id}', 'acquiredDate', this.value)" class="px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"></td>
             <td class="px-3 py-2 font-bold text-gray-900 whitespace-nowrap text-right">S/ ${Number(n.price).toLocaleString()}</td>
           </tr>
         `).join('');
@@ -1967,7 +2209,7 @@
       showToast('Datos actualizados correctamente.');
     }
 
-    // ==================== ADMINISTRACIÓN DE PABELLONES Y NICHOS ====================
+    // ==================== ADMINISTRACIÓN ====================
     const ROW_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 
     function syncRowSelect() {
@@ -1985,9 +2227,7 @@
         return `<option value="${letter}">Fila ${letter} (${desc})</option>`;
       }).join('');
 
-      if (Array.from(levelSelect.options).some(opt => opt.value === prevValue)) {
-        levelSelect.value = prevValue;
-      }
+      if (Array.from(levelSelect.options).some(opt => opt.value === prevValue)) levelSelect.value = prevValue;
     }
 
     function updateSuggestedCode() {
@@ -2059,16 +2299,9 @@
 
       const newId = 'N' + Date.now().toString().slice(-5);
       nichos.push({
-        id: newId,
-        code,
-        zone,
-        type,
-        level,
+        id: newId, code, zone, type, level,
         capacity: type === 'Mausoleo' ? '6 cuerpos' : (type === 'Columbario' ? '2 urnas' : '1 cuerpo'),
-        price,
-        status: 'disponible',
-        owner: '',
-        image: ''
+        price, status: 'disponible', owner: '', image: ''
       });
       saveData();
       applySiteConfig();
@@ -2122,9 +2355,7 @@
               <td class="px-3 py-2 font-bold text-gray-900">${n.code}</td>
               <td class="px-3 py-2 text-gray-600">${n.level}</td>
               <td class="px-3 py-2 text-gray-600">${n.type}</td>
-              <td class="px-3 py-2">
-                <input type="number" value="${n.price}" onchange="updateNichoPrice('${n.id}', this.value)" class="w-24 px-2 py-1 rounded border border-gray-300 text-xs">
-              </td>
+              <td class="px-3 py-2"><input type="number" value="${n.price}" onchange="updateNichoPrice('${n.id}', this.value)" class="w-24 px-2 py-1 rounded border border-gray-300 text-xs"></td>
               <td class="px-3 py-2">
                 <select onchange="updateNichoStatus('${n.id}', this.value)" class="px-2 py-1 rounded border border-gray-300 text-xs bg-white">
                   <option value="disponible" ${n.status === 'disponible' ? 'selected' : ''}>Disponible</option>
@@ -2132,9 +2363,7 @@
                   <option value="ocupado" ${n.status === 'ocupado' ? 'selected' : ''}>Ocupado</option>
                 </select>
               </td>
-              <td class="px-3 py-2 text-right">
-                <button onclick="deleteNicho('${n.id}')" class="text-red-600 hover:text-red-800 text-xs font-medium">Eliminar</button>
-              </td>
+              <td class="px-3 py-2 text-right"><button onclick="deleteNicho('${n.id}')" class="text-red-600 hover:text-red-800 text-xs font-medium">Eliminar</button></td>
             </tr>
           `).join('')
           : `<tr><td colspan="6" class="px-3 py-4 text-center text-gray-400 text-xs">Sin espacios en este pabellón.</td></tr>`;
@@ -2146,9 +2375,7 @@
                 <h3 class="font-bold text-gray-900 text-sm sm:text-base">${pName}</h3>
                 <p class="text-[11px] text-gray-500">Filas: ${pabellonRows[pName] || 6} · Total: ${items.length} · Disponibles: ${disp} · Ocupados/Reservados: ${ocup}</p>
               </div>
-              <button onclick="deletePabellon('${pName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">
-                Eliminar pabellón
-              </button>
+              <button onclick="deletePabellon('${pName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">Eliminar pabellón</button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left">
@@ -2170,8 +2397,7 @@
       }).join('');
     }
 
-    // ==================== INICIALIZACIÓN ====================
-    // Carrusel de inicio
+    // ==================== CARRUSEL E INICIALIZACIÓN ====================
     let currentSlideIndex = 0;
     let carouselTimer = null;
 
@@ -2195,14 +2421,8 @@
       resetCarouselTimer();
     }
 
-    function nextSlide() {
-      goToSlide(currentSlideIndex + 1);
-    }
-
-    function prevSlide() {
-      goToSlide(currentSlideIndex - 1);
-    }
-
+    function nextSlide() { goToSlide(currentSlideIndex + 1); }
+    function prevSlide() { goToSlide(currentSlideIndex - 1); }
     function resetCarouselTimer() {
       clearInterval(carouselTimer);
       carouselTimer = setInterval(nextSlide, 6000);
@@ -2211,6 +2431,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       checkExpiredReservations();
       applySiteConfig();
+      updateAuthUI();
+      setRole(currentRole, true);
       renderMap();
       updatePedidosBadge();
       resetCarouselTimer();
@@ -2219,3 +2441,4 @@
   </script>
 </body>
 </html>
+```
