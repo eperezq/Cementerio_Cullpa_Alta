@@ -1193,6 +1193,7 @@
 
     function saveUsersDB() {
       localStorage.setItem('ee_users', JSON.stringify(usersDB));
+      if (typeof window.saveDataCloud === 'function') window.saveDataCloud();
     }
 
     // ==================== DATOS POR DEFECTO ====================
@@ -1311,6 +1312,7 @@
       localStorage.setItem('ee_pabellon_rows', JSON.stringify(pabellonRows));
       localStorage.setItem('ee_nichos', JSON.stringify(nichos));
       localStorage.setItem('ee_pedidos', JSON.stringify(pedidos));
+      if (typeof window.saveDataCloud === 'function') window.saveDataCloud();
     }
 
     // ==================== PANEL DE DISEÑO (SOLO ADMIN) ====================
