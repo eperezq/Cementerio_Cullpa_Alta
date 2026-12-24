@@ -328,26 +328,6 @@
         </button>
       </div>
 
-      <!-- Tarjetas de Resumen en Tiempo Real -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-          <p class="text-xs text-gray-500">Pabellones Activos</p>
-          <p id="stat-pabellones" class="text-2xl font-bold text-gray-900 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-          <p class="text-xs text-gray-500">Total Espacios</p>
-          <p id="stat-total" class="text-2xl font-bold text-gray-900 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-          <p class="text-xs text-gray-500">Disponibles</p>
-          <p id="stat-disponibles" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-          <p class="text-xs text-gray-500">Reservados / Ocupados</p>
-          <p id="stat-ocupados" class="text-2xl font-bold text-slate-700 mt-1">0</p>
-        </div>
-      </div>
-
       <!-- Servicios Destacados con Imágenes -->
       <div class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-2">
@@ -460,6 +440,29 @@
           </div>
         </div>
 
+        <!-- Imagen editable del plano / croquis del camposanto (solo admin puede editar) -->
+        <div id="map-banner-container" class="relative rounded-xl overflow-hidden border border-gray-200 bg-white">
+          <img
+            id="map-banner-img"
+            src=""
+            alt="Plano general de pabellones"
+            class="hidden w-full max-h-64 sm:max-h-80 object-contain bg-white mx-auto"
+          />
+          <div id="map-banner-placeholder" class="py-8 px-4 text-center text-gray-400 text-xs sm:text-sm bg-gray-50">
+            <p class="text-2xl mb-1">🗺️</p>
+            <p>Sin imagen del plano de pabellones cargada.</p>
+          </div>
+          <div id="map-banner-actions" class="hidden absolute bottom-2 right-2 flex items-center gap-1.5">
+            <button type="button" id="map-banner-delete-btn" onclick="handleDeleteMapBanner()" class="hidden bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">
+              🗑️ Eliminar
+            </button>
+            <label class="cursor-pointer bg-slate-900/85 hover:bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow transition">
+              📷 Cambiar imagen
+              <input type="file" id="map-banner-input" accept="image/*" onchange="handleMapBannerUpload(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+
         <!-- Pestañas de Pabellones -->
         <div id="zone-tabs" class="flex flex-wrap gap-2 pb-1">
           <!-- Renderizado dinámicamente -->
@@ -529,11 +532,27 @@
 
     <!-- ==================== SECCIÓN 3: MIS ESPACIOS (CLIENTE) ==================== -->
     <section id="tab-mis-espacios" class="tab-section hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-        <h2 class="font-serif-title text-xl font-bold text-gray-900">Mis Espacios Adquiridos / Reservados</h2>
-        <p class="text-xs sm:text-sm text-gray-500 mt-1">Aquí puedes consultar los nichos y mausoleos asociados a tu cuenta.</p>
-        <div id="my-nichos-list" class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- Renderizado dinámicamente -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-title text-xl font-bold text-gray-900">Mis Espacios Adquiridos / Reservados</h2>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">Tablas organizadas por pabellón. Puedes editar el titular, teléfono, DNI y fecha de adquisición.</p>
+          </div>
+          <div class="w-full sm:w-80">
+            <div class="relative">
+              <input
+                type="text"
+                id="search-mis-espacios"
+                oninput="renderMyNichos()"
+                placeholder="Buscar por nombre del difunto..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600"
+              />
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+            </div>
+          </div>
+        </div>
+        <div id="my-nichos-list" class="space-y-5">
+          <!-- Renderizado dinámicamente en tablas independientes por pabellón -->
         </div>
       </div>
     </section>
@@ -823,13 +842,77 @@
   <!-- Notificación Toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg"></div>
 
+  <!-- Modal / Formulario para Confirmar Pago (Datos del Difunto + Acta de Defunción) -->
+  <div id="confirm-payment-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+        <div>
+          <h3 class="font-serif-title text-lg font-bold text-gray-900">Confirmar Pago y Registrar Difunto</h3>
+          <p class="text-xs text-gray-500">Completa los datos para emitir la boleta o factura.</p>
+        </div>
+        <button onclick="closeConfirmPaymentModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="confirm-payment-info" class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 text-xs text-emerald-900"></div>
+      <form onsubmit="handleConfirmPaymentSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Tipo de Comprobante *</label>
+          <select id="pay-doc-type" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="Boleta">Boleta</option>
+            <option value="Factura">Factura</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Nombre completo del difunto *</label>
+          <input type="text" id="deceased-name" required placeholder="Ej: María Elena Torres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">DNI del difunto *</label>
+          <input type="text" id="deceased-dni" required maxlength="12" placeholder="Ej: 45678912" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Acta de defunción (Imagen o PDF) *</label>
+          <input type="file" id="death-cert-input" accept="image/*,.pdf" onchange="handleDeathCertPreview(event)" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100 border border-gray-300 rounded-lg p-1.5 cursor-pointer">
+          <p id="death-cert-status" class="text-[11px] text-gray-500 mt-1">Ningún documento seleccionado.</p>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeConfirmPaymentModal()" class="flex-1 px-4 py-2.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50">Cancelar</button>
+          <button type="submit" class="flex-1 px-4 py-2.5 rounded-lg text-white text-sm font-semibold shadow hover:opacity-95" style="background-color: var(--brand-color);">
+            ✅ Confirmar y Generar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Boleta / Factura (Imprimir y Enviar por WhatsApp) -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-2 print:hidden">
+        <h3 class="font-serif-title text-lg font-bold text-gray-900">Comprobante de Pago</h3>
+        <button onclick="closeReceiptModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="receipt-content" class="border border-gray-200 rounded-xl p-4 space-y-3 text-sm bg-gray-50/60">
+        <!-- Renderizado dinámicamente -->
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 pt-1 print:hidden">
+        <button type="button" onclick="sendReceiptWhatsApp()" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+          📲 Enviar por WhatsApp
+        </button>
+        <button type="button" onclick="printReceipt()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition">
+          🖨️ Imprimir
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==================== DATOS POR DEFECTO ====================
     const DEFAULT_CONFIG = {
       title: 'Esperanza Eterna',
       phone: '(01) 644-9366',
       color: '#1B4D3E',
-      announcement: 'Atención de emergencia 24/7 — Planes de prevención familiar con cuotas sin intereses.'
+      announcement: 'Atención de emergencia 24/7 — Planes de prevención familiar con cuotas sin intereses.',
+      mapBannerImage: ''
     };
 
     const DEFAULT_PABELLONES = [
@@ -939,14 +1022,73 @@
       document.getElementById('cfg-color').value = siteConfig.color;
       document.getElementById('cfg-announcement').value = siteConfig.announcement;
 
-      // Estadísticas
-      document.getElementById('stat-pabellones').textContent = pabellones.length;
-      document.getElementById('stat-total').textContent = nichos.length;
-      document.getElementById('stat-disponibles').textContent = nichos.filter(n => n.status === 'disponible').length;
-      document.getElementById('stat-ocupados').textContent = nichos.filter(n => n.status !== 'disponible').length;
+      // Estadísticas (opcionales si existen en la vista)
+      const statPab = document.getElementById('stat-pabellones');
+      if (statPab) statPab.textContent = pabellones.length;
+      const statTotal = document.getElementById('stat-total');
+      if (statTotal) statTotal.textContent = nichos.length;
+      const statDisp = document.getElementById('stat-disponibles');
+      if (statDisp) statDisp.textContent = nichos.filter(n => n.status === 'disponible').length;
+      const statOcup = document.getElementById('stat-ocupados');
+      if (statOcup) statOcup.textContent = nichos.filter(n => n.status !== 'disponible').length;
 
       renderZoneTabs();
       syncPabellonSelect();
+      renderMapBanner();
+    }
+
+    function renderMapBanner() {
+      const imgEl = document.getElementById('map-banner-img');
+      const placeholder = document.getElementById('map-banner-placeholder');
+      const actions = document.getElementById('map-banner-actions');
+      const deleteBtn = document.getElementById('map-banner-delete-btn');
+      if (!imgEl || !placeholder || !actions || !deleteBtn) return;
+
+      const isAdmin = currentRole === 'admin';
+      actions.classList.toggle('hidden', !isAdmin);
+
+      if (siteConfig.mapBannerImage) {
+        imgEl.src = siteConfig.mapBannerImage;
+        imgEl.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        deleteBtn.classList.toggle('hidden', !isAdmin);
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        deleteBtn.classList.add('hidden');
+      }
+    }
+
+    function handleMapBannerUpload(event) {
+      if (currentRole !== 'admin') {
+        event.target.value = '';
+        showToast('Solo el administrador puede cambiar esta imagen.');
+        return;
+      }
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        siteConfig.mapBannerImage = e.target.result;
+        saveData();
+        renderMapBanner();
+        showToast('Imagen del mapa de pabellones actualizada.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleDeleteMapBanner() {
+      if (currentRole !== 'admin') {
+        showToast('Solo el administrador puede eliminar esta imagen.');
+        return;
+      }
+      siteConfig.mapBannerImage = '';
+      const inputEl = document.getElementById('map-banner-input');
+      if (inputEl) inputEl.value = '';
+      saveData();
+      renderMapBanner();
+      showToast('Imagen del mapa de pabellones eliminada.');
     }
 
     function handleSaveSiteConfig(e) {
@@ -1030,6 +1172,7 @@
         switchTab('admin');
       }
       updatePedidosBadge();
+      renderMapBanner();
       if (selectedNichoId) selectNicho(selectedNichoId);
       showToast(`Cambiaste a vista de ${badge.textContent}.`);
     }
@@ -1198,6 +1341,11 @@
             ${statusLabels[n.status]}
           </div>
 
+          <div class="bg-emerald-50/70 border border-emerald-100 rounded-lg p-2.5 text-xs">
+            <p class="text-emerald-800/80 text-[10px] font-semibold uppercase tracking-wide">Nombre del difunto</p>
+            <p class="font-bold text-gray-900 mt-0.5">${n.deceasedName ? n.deceasedName : '<span class="text-gray-400 font-normal">Sin asignar</span>'}</p>
+          </div>
+
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="bg-gray-50 rounded-lg p-2.5">
               <p class="text-gray-400">Tipo</p>
@@ -1285,8 +1433,11 @@
       if (n) {
         const now = Date.now();
         const expiresAt = now + 24 * 60 * 60 * 1000; // 24 horas
+        const todayStr = new Date().toISOString().split('T')[0];
         n.status = 'reservado';
         n.owner = name;
+        n.ownerPhone = phone;
+        n.acquiredDate = todayStr;
         n.reservedUntil = expiresAt;
 
         pedidos.unshift({
@@ -1343,29 +1494,38 @@
 
         const actionsHtml = isPendiente ? `
           <div class="flex gap-2 pt-2">
-            <button onclick="completarPagoPedido('${p.id}')" class="flex-1 py-2 rounded-lg text-white text-xs font-semibold shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
+            <button onclick="openConfirmPaymentModal('${p.id}')" class="flex-1 py-2 rounded-lg text-white text-xs font-semibold shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
               ✅ Completar Pago
             </button>
             <button onclick="cancelarPedido('${p.id}')" class="px-3 py-2 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">
               Liberar
             </button>
           </div>
+        ` : isPagado ? `
+          <div class="pt-2 space-y-1.5">
+            ${p.deceasedName ? `<div class="text-[11px] bg-emerald-50 text-emerald-900 rounded-lg px-2.5 py-1.5 border border-emerald-100"><strong>Difunto:</strong> ${p.deceasedName} (DNI: ${p.deceasedDni || '-'})</div>` : ''}
+            <button onclick="openReceiptModal('${p.id}')" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition">
+              🧾 Ver / Enviar ${p.docType || 'Boleta'}
+            </button>
+          </div>
         ` : '';
 
         return `
-          <div class="border border-gray-200 rounded-xl p-4 bg-white shadow-sm space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-[10px] font-semibold text-gray-400 uppercase">${p.id}</p>
-                <p class="font-bold text-gray-900 text-base">${p.type} ${p.code}</p>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-gray-900 text-sm">${p.code} — ${p.type}</h4>
+                  <p class="text-[11px] text-gray-500">${p.zone} · ${p.level}</p>
+                </div>
+                ${badgeHtml}
               </div>
-              ${badgeHtml}
-            </div>
-            <p class="text-xs text-gray-600">${p.zone} · ${p.level}</p>
-            <div class="bg-gray-50 rounded-lg p-2.5 text-xs space-y-1">
-              <p><span class="text-gray-500">Titular:</span> <strong>${p.buyerName}</strong></p>
-              <p><span class="text-gray-500">Teléfono:</span> <strong>${p.buyerPhone}</strong></p>
-              <p><span class="text-gray-500">Total a pagar:</span> <strong class="text-gray-900">S/ ${Number(p.price).toLocaleString()}</strong></p>
+              <div class="text-xs text-gray-700 space-y-0.5 pt-1 border-t border-gray-200/70">
+                <p><strong>Titular:</strong> ${p.buyerName}</p>
+                <p><strong>Teléfono:</strong> ${p.buyerPhone}</p>
+                <p><strong>Pedido:</strong> ${p.id}</p>
+                <p class="font-bold text-emerald-800 pt-0.5">Monto: S/ ${Number(p.price).toLocaleString()}</p>
+              </div>
             </div>
             ${actionsHtml}
           </div>
@@ -1373,16 +1533,80 @@
       }).join('');
     }
 
-    function completarPagoPedido(pedidoId) {
+    let pendingPaymentPedidoId = null;
+    let currentDeathCertName = '';
+    let currentDeathCertData = '';
+    let activeReceiptPedidoId = null;
+
+    function openConfirmPaymentModal(pedidoId) {
       const p = pedidos.find(item => item.id === pedidoId);
       if (!p) return;
+      pendingPaymentPedidoId = pedidoId;
+      currentDeathCertName = '';
+      currentDeathCertData = '';
+      document.getElementById('deceased-name').value = p.deceasedName || '';
+      document.getElementById('deceased-dni').value = p.deceasedDni || '';
+      document.getElementById('pay-doc-type').value = p.docType || 'Boleta';
+      document.getElementById('death-cert-input').value = '';
+      document.getElementById('death-cert-status').textContent = 'Ningún documento seleccionado.';
+      document.getElementById('confirm-payment-info').innerHTML = `
+        <strong>Pedido ${p.id}</strong> — ${p.type} <strong>${p.code}</strong><br/>
+        Pabellón: <strong>${p.zone}</strong> (${p.level}) · Titular: <strong>${p.buyerName}</strong><br/>
+        Total a pagar: <strong>S/ ${Number(p.price).toLocaleString()}</strong>
+      `;
+      document.getElementById('confirm-payment-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmPaymentModal() {
+      document.getElementById('confirm-payment-modal').classList.add('hidden');
+      pendingPaymentPedidoId = null;
+    }
+
+    function handleDeathCertPreview(event) {
+      const file = event.target.files[0];
+      const statusEl = document.getElementById('death-cert-status');
+      if (!file) {
+        currentDeathCertName = '';
+        currentDeathCertData = '';
+        statusEl.textContent = 'Ningún documento seleccionado.';
+        return;
+      }
+      currentDeathCertName = file.name;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        currentDeathCertData = e.target.result;
+        statusEl.textContent = `Documento cargado: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleConfirmPaymentSubmit(e) {
+      e.preventDefault();
+      if (!pendingPaymentPedidoId) return;
+      const p = pedidos.find(item => item.id === pendingPaymentPedidoId);
+      if (!p) return;
+
+      const docType = document.getElementById('pay-doc-type').value;
+      const deceasedName = document.getElementById('deceased-name').value.trim();
+      const deceasedDni = document.getElementById('deceased-dni').value.trim();
+
       p.status = 'pagado';
+      p.docType = docType;
+      p.deceasedName = deceasedName;
+      p.deceasedDni = deceasedDni;
+      p.deathCertName = currentDeathCertName || 'No adjuntado';
+      p.deathCertData = currentDeathCertData || '';
+      p.paidAt = new Date().toLocaleString('es-PE');
+
       const n = nichos.find(item => item.id === p.nichoId);
       if (n) {
         n.status = 'ocupado';
         n.owner = p.buyerName;
+        n.deceasedName = deceasedName;
+        n.deceasedDni = deceasedDni;
         n.reservedUntil = null;
       }
+
       saveData();
       applySiteConfig();
       updatePedidosBadge();
@@ -1390,7 +1614,76 @@
       renderPedidos();
       renderAdminTable();
       if (selectedNichoId === p.nichoId) selectNicho(p.nichoId);
-      showToast(`Pago completado. El nicho ${p.code} ahora está ocupado.`);
+
+      const completedId = p.id;
+      closeConfirmPaymentModal();
+      showToast(`Pago confirmado. ${docType} generada para ${p.code}.`);
+      openReceiptModal(completedId);
+    }
+
+    function openReceiptModal(pedidoId) {
+      const p = pedidos.find(item => item.id === pedidoId);
+      if (!p) return;
+      activeReceiptPedidoId = pedidoId;
+      document.getElementById('receipt-content').innerHTML = `
+        <div class="text-center border-b border-gray-200 pb-2">
+          <h4 class="font-serif-title font-bold text-base text-gray-900">${siteConfig.title}</h4>
+          <p class="text-[11px] font-semibold text-emerald-800 uppercase">${p.docType || 'Boleta'} de Venta · ${p.id}</p>
+          <p class="text-[10px] text-gray-500">Fecha: ${p.paidAt || new Date().toLocaleString('es-PE')}</p>
+        </div>
+        <div class="space-y-1 text-xs text-gray-700">
+          <p><span class="text-gray-500">Pabellón:</span> <strong>${p.zone}</strong></p>
+          <p><span class="text-gray-500">Espacio / Fila:</span> <strong>${p.type} ${p.code} (${p.level})</strong></p>
+          <p><span class="text-gray-500">Titular / Comprador:</span> <strong>${p.buyerName}</strong></p>
+          <p><span class="text-gray-500">Teléfono:</span> <strong>${p.buyerPhone}</strong></p>
+        </div>
+        <div class="border-t border-gray-200 pt-2 space-y-1 text-xs text-gray-700">
+          <p><span class="text-gray-500">Difunto:</span> <strong>${p.deceasedName || '-'}</strong></p>
+          <p><span class="text-gray-500">DNI del Difunto:</span> <strong>${p.deceasedDni || '-'}</strong></p>
+          <p><span class="text-gray-500">Acta de Defunción:</span> <strong>${p.deathCertName || 'Registrada'}</strong></p>
+        </div>
+        <div class="border-t border-gray-200 pt-2 flex items-center justify-between">
+          <span class="text-xs font-semibold text-gray-600">TOTAL PAGADO</span>
+          <span class="text-xl font-bold text-emerald-800">S/ ${Number(p.price).toLocaleString()}</span>
+        </div>
+      `;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+      activeReceiptPedidoId = null;
+    }
+
+    function sendReceiptWhatsApp() {
+      const p = pedidos.find(item => item.id === activeReceiptPedidoId);
+      if (!p) return;
+      const phoneClean = (p.buyerPhone || '').replace(/\D/g, '');
+      const text = [
+        `*${(p.docType || 'BOLETA').toUpperCase()} DE PAGO - ${siteConfig.title}*`,
+        `Pedido: ${p.id}`,
+        `Pabellón: ${p.zone}`,
+        `Espacio: ${p.type} ${p.code} (${p.level})`,
+        `Titular: ${p.buyerName}`,
+        `Difunto: ${p.deceasedName || '-'} (DNI: ${p.deceasedDni || '-'})`,
+        `Acta de defunción: ${p.deathCertName || 'Registrada'}`,
+        `*Total Pagado: S/ ${Number(p.price).toLocaleString()}*`
+      ].join('\n');
+      const url = `https://wa.me/${phoneClean ? '51' + phoneClean.slice(-9) : ''}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+
+    function printReceipt() {
+      const content = document.getElementById('receipt-content').innerHTML;
+      const win = window.open('', '_blank', 'width=420,height=600');
+      win.document.write(`<html><head><title>Comprobante</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#111}h4{margin:0 0 4px}p{margin:4px 0;font-size:13px}.border-b{border-bottom:1px solid #ccc;padding-bottom:8px;margin-bottom:8px}.border-t{border-top:1px solid #ccc;padding-top:8px;margin-top:8px}</style></head><body>${content}</body></html>`);
+      win.document.close();
+      win.focus();
+      win.print();
+    }
+
+    function completarPagoPedido(pedidoId) {
+      openConfirmPaymentModal(pedidoId);
     }
 
     function cancelarPedido(pedidoId) {
@@ -1415,22 +1708,92 @@
 
     function renderMyNichos() {
       const list = document.getElementById('my-nichos-list');
-      const mine = nichos.filter(n => n.status === 'reservado' || n.status === 'ocupado');
+      if (!list) return;
+      const searchInput = document.getElementById('search-mis-espacios');
+      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+      const mine = nichos.filter(n => {
+        if (n.status !== 'reservado' && n.status !== 'ocupado') return false;
+        if (!query) return true;
+        const deceasedMatch = (n.deceasedName || '').toLowerCase().includes(query);
+        return deceasedMatch;
+      });
+
       if (!mine.length) {
-        list.innerHTML = `<div class="col-span-full text-center py-8 text-gray-400 text-sm">Aún no tienes espacios registrados.</div>`;
+        list.innerHTML = `<div class="text-center py-8 text-gray-400 text-sm border border-dashed border-gray-200 rounded-xl">No se encontraron espacios registrados${query ? ' para "' + query + '"' : ''}.</div>`;
         return;
       }
-      list.innerHTML = mine.map(n => `
-        <div class="border border-gray-200 rounded-xl p-4 bg-gray-50 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-gray-900">${n.code}</span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${n.status === 'reservado' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">${n.status}</span>
+
+      // Agrupar por pabellón independiente
+      const grouped = {};
+      mine.forEach(n => {
+        if (!grouped[n.zone]) grouped[n.zone] = [];
+        grouped[n.zone].push(n);
+      });
+
+      list.innerHTML = Object.keys(grouped).map(pName => {
+        const items = grouped[pName];
+        const rowsHtml = items.map(n => `
+          <tr class="border-t border-gray-100 hover:bg-gray-50">
+            <td class="px-3 py-2 font-bold text-gray-900 whitespace-nowrap">${n.code}</td>
+            <td class="px-3 py-2 text-gray-600 whitespace-nowrap">${n.level}</td>
+            <td class="px-3 py-2 whitespace-nowrap">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${n.status === 'reservado' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">${n.status}</span>
+            </td>
+            <td class="px-3 py-2">
+              <input type="text" value="${(n.deceasedName || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'deceasedName', this.value)" placeholder="Nombre del difunto" class="w-40 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
+            </td>
+            <td class="px-3 py-2">
+              <input type="text" value="${(n.owner || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'owner', this.value)" placeholder="Nombre del titular" class="w-40 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
+            </td>
+            <td class="px-3 py-2">
+              <input type="tel" value="${(n.ownerPhone || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'ownerPhone', this.value)" placeholder="Teléfono" class="w-28 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
+            </td>
+            <td class="px-3 py-2">
+              <input type="text" value="${(n.ownerDni || '').replace(/"/g, '&quot;')}" onchange="updateNichoField('${n.id}', 'ownerDni', this.value)" placeholder="DNI" class="w-24 px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
+            </td>
+            <td class="px-3 py-2">
+              <input type="date" value="${n.acquiredDate || ''}" onchange="updateNichoField('${n.id}', 'acquiredDate', this.value)" class="px-2 py-1 rounded border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
+            </td>
+            <td class="px-3 py-2 font-bold text-gray-900 whitespace-nowrap text-right">S/ ${Number(n.price).toLocaleString()}</td>
+          </tr>
+        `).join('');
+
+        return `
+          <div class="border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+            <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between gap-2">
+              <h3 class="font-bold text-gray-900 text-sm sm:text-base">${pName}</h3>
+              <span class="text-xs font-medium text-gray-500">${items.length} espacio(s)</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-white text-gray-500 uppercase tracking-wider text-[10px] border-b border-gray-100">
+                  <tr>
+                    <th class="px-3 py-2">Código</th>
+                    <th class="px-3 py-2">Fila</th>
+                    <th class="px-3 py-2">Estado</th>
+                    <th class="px-3 py-2">Difunto (Editable)</th>
+                    <th class="px-3 py-2">Titular (Editable)</th>
+                    <th class="px-3 py-2">Teléfono</th>
+                    <th class="px-3 py-2">DNI</th>
+                    <th class="px-3 py-2">Fecha Adq.</th>
+                    <th class="px-3 py-2 text-right">Costo</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
           </div>
-          <p class="text-xs text-gray-600">${n.zone} · ${n.level}</p>
-          <p class="text-xs text-gray-500">Titular: <strong>${n.owner || 'No especificado'}</strong></p>
-          <p class="text-sm font-bold text-gray-900 pt-1">S/ ${Number(n.price).toLocaleString()}</p>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    function updateNichoField(id, field, value) {
+      const n = nichos.find(item => item.id === id);
+      if (!n) return;
+      n[field] = value.trim();
+      saveData();
+      showToast('Datos actualizados correctamente.');
     }
 
     // ==================== ADMINISTRACIÓN DE PABELLONES Y NICHOS ====================
@@ -1685,3 +2048,4 @@
   </script>
 </body>
 </html>
+```
