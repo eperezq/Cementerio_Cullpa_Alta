@@ -119,9 +119,12 @@
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
       <!-- Logo -->
       <button onclick="switchTab('inicio')" class="flex items-center gap-2.5 text-left shrink-0">
-        <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-serif-title font-bold text-lg shadow-sm border-2 border-amber-200/70" style="background-color: var(--brand-color);">
-          E
-        </div>
+        <img
+          id="site-logo"
+          src="1000055815.png"
+          alt="Logo Cementerio Cullpa Alta"
+          class="w-11 h-11 rounded-full object-cover shadow-sm border-2 border-amber-300/80 bg-black shrink-0"
+        />
         <div>
           <h1 id="site-title" class="font-serif-title font-bold text-base sm:text-xl leading-tight text-gray-900">Esperanza Eterna</h1>
           <p class="text-[10px] text-amber-700 font-semibold tracking-widest uppercase">Camposanto & Jardín de Paz</p>
@@ -678,6 +681,101 @@
       </div>
     </section>
 
+    <!-- ==================== SECCIÓN: PANEL USUARIOS (SOLO ADMIN) ==================== -->
+    <section id="tab-usuarios" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-gray-900">Panel de Usuarios</h2>
+          <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Administra los usuarios, roles y contraseñas del sistema.</p>
+        </div>
+        <span class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">Solo Administrador</span>
+      </div>
+
+      <!-- Resumen por rol -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 text-center shadow-sm">
+          <p class="text-[11px] font-semibold text-gray-500 uppercase">Total</p>
+          <p id="stat-users-total" class="text-2xl font-bold text-gray-900 mt-1">0</p>
+        </div>
+        <div class="bg-amber-50 rounded-xl border border-amber-200 p-4 text-center shadow-sm">
+          <p class="text-[11px] font-semibold text-amber-800 uppercase">Admins</p>
+          <p id="stat-users-admin" class="text-2xl font-bold text-amber-900 mt-1">0</p>
+        </div>
+        <div class="bg-sky-50 rounded-xl border border-sky-200 p-4 text-center shadow-sm">
+          <p class="text-[11px] font-semibold text-sky-800 uppercase">Empleados</p>
+          <p id="stat-users-empleado" class="text-2xl font-bold text-sky-900 mt-1">0</p>
+        </div>
+        <div class="bg-emerald-50 rounded-xl border border-emerald-200 p-4 text-center shadow-sm">
+          <p class="text-[11px] font-semibold text-emerald-800 uppercase">Socios</p>
+          <p id="stat-users-cliente" class="text-2xl font-bold text-emerald-900 mt-1">0</p>
+        </div>
+        <div class="bg-gray-50 rounded-xl border border-gray-200 p-4 text-center shadow-sm col-span-2 sm:col-span-1">
+          <p class="text-[11px] font-semibold text-gray-600 uppercase">Visitantes</p>
+          <p id="stat-users-visitante" class="text-2xl font-bold text-gray-800 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+        <h3 class="font-serif-title text-lg font-bold text-gray-900">1. Registrar Nuevo Usuario</h3>
+        <form onsubmit="handleAddUser(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Nombre completo *</label>
+            <input type="text" id="new-user-name" required placeholder="Ej: Ana Torres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Usuario (login) *</label>
+            <input type="text" id="new-user-username" required placeholder="Ej: anatorres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Contraseña *</label>
+            <input type="text" id="new-user-password" required placeholder="Ej: clave123" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Rol *</label>
+            <select id="new-user-role" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="visitante">Visitante</option>
+              <option value="cliente">Socio</option>
+              <option value="empleado">Empleado</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full px-4 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
+            + Crear Usuario
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="font-bold text-gray-900 text-sm sm:text-base">2. Lista y Gestión de Usuarios</h3>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="filter-user-search" oninput="renderUsersPanel()" placeholder="Buscar nombre o usuario..." class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+            <select id="filter-user-role" onchange="renderUsersPanel()" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="ALL">Todos los roles</option>
+              <option value="admin">Administrador</option>
+              <option value="empleado">Empleado</option>
+              <option value="cliente">Socio</option>
+              <option value="visitante">Visitante</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-white text-gray-500 uppercase tracking-wider text-[10px] border-b border-gray-100">
+              <tr>
+                <th class="px-3 py-2.5">Nombre Completo</th>
+                <th class="px-3 py-2.5">Usuario</th>
+                <th class="px-3 py-2.5">Contraseña</th>
+                <th class="px-3 py-2.5">Rol</th>
+                <th class="px-3 py-2.5 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== SECCIÓN: PANEL DISEÑO (SOLO ADMIN) ==================== -->
     <section id="tab-diseno" class="tab-section hidden space-y-6">
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -813,6 +911,30 @@
             <label class="block text-xs font-medium text-gray-600 mb-1">Aviso Superior (Banner)</label>
             <input type="text" id="cfg-announcement" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
           </div>
+          <!-- Cambiar Logo de la Página -->
+          <div class="sm:col-span-2 lg:col-span-4 pt-2 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img
+                id="cfg-logo-preview"
+                src="1000055815.png"
+                alt="Vista previa del logo"
+                class="w-12 h-12 rounded-full object-cover border-2 border-amber-300/80 bg-black shrink-0"
+              />
+              <div>
+                <p class="text-xs font-semibold text-gray-700">Logo de la Página</p>
+                <p class="text-[11px] text-gray-500">Sube una imagen PNG, JPG o WEBP para reemplazar el logo superior.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
+                📷 Cambiar logo
+                <input type="file" id="cfg-logo-input" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+              </label>
+              <button type="button" onclick="handleResetLogo()" class="px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium transition">
+                Restaurar por defecto
+              </button>
+            </div>
+          </div>
         </form>
       </div>
 
@@ -831,8 +953,17 @@
             <button type="submit" class="w-full px-5 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">+ Crear Pabellón</button>
           </div>
         </form>
+
+        <!-- Lista de pabellones de nichos / mausoleos con opción de aumentar filas -->
+        <div class="pt-3 border-t border-gray-100 space-y-2">
+          <p class="text-xs font-semibold text-gray-600 uppercase tracking-wider">Pabellones de Nichos y Mausoleos registrados</p>
+          <div id="admin-pabellones-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Renderizado dinámicamente -->
+          </div>
+        </div>
       </div>
 
+      <!-- 3. Agregar Nicho / Mausoleo -->
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
         <div>
           <h2 class="font-serif-title text-xl font-bold text-gray-900">3. Agregar Nuevo Nicho / Mausoleo</h2>
@@ -841,7 +972,9 @@
         <form id="add-nicho-form" onsubmit="handleAddNicho(event)" class="grid sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
           <div>
             <label class="block text-xs font-medium text-gray-600 mb-1">Pabellón / Zona *</label>
-            <select id="new-zone" onchange="updateSuggestedCode()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none"></select>
+            <select id="new-zone" onchange="updateSuggestedCode()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+              <!-- Se llena dinámicamente -->
+            </select>
           </div>
           <div>
             <label class="block text-xs font-medium text-gray-600 mb-1">Fila (A = abajo) *</label>
@@ -870,108 +1003,17 @@
             <label class="block text-xs font-medium text-gray-600 mb-1">Costo (S/) *</label>
             <input type="number" id="new-price" required min="100" step="50" value="3200" placeholder="3200" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
           </div>
-          <button type="submit" class="w-full px-4 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">+ Agregar Espacio</button>
-        </form>
-      </div>
-
-      <div class="space-y-4">
-        <h2 class="font-serif-title text-xl font-bold text-gray-900">4. Inventario Independiente por Pabellón</h2>
-        <div id="admin-tables-container" class="space-y-5"></div>
-      </div>
-    </section>
-
-    <!-- ==================== SECCIÓN: PANEL USUARIOS (SOLO ADMIN) ==================== -->
-    <section id="tab-usuarios" class="tab-section hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-gray-900">Panel de Usuarios</h2>
-            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Administra cuentas, roles y contraseñas de visitantes, socios, empleados y administradores.</p>
-          </div>
-          <span class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Solo Administrador</span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-center">
-            <p class="text-[11px] font-medium text-gray-500">Total</p>
-            <p id="stat-users-total" class="text-xl font-bold text-gray-900">0</p>
-          </div>
-          <div class="bg-amber-50 border border-amber-100 rounded-xl p-3 text-center">
-            <p class="text-[11px] font-medium text-amber-800">Admins</p>
-            <p id="stat-users-admin" class="text-xl font-bold text-amber-900">0</p>
-          </div>
-          <div class="bg-sky-50 border border-sky-100 rounded-xl p-3 text-center">
-            <p class="text-[11px] font-medium text-sky-800">Empleados</p>
-            <p id="stat-users-empleado" class="text-xl font-bold text-sky-900">0</p>
-          </div>
-          <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 text-center">
-            <p class="text-[11px] font-medium text-emerald-800">Socios</p>
-            <p id="stat-users-cliente" class="text-xl font-bold text-emerald-900">0</p>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center col-span-2 sm:col-span-1">
-            <p class="text-[11px] font-medium text-slate-600">Visitantes</p>
-            <p id="stat-users-visitante" class="text-xl font-bold text-slate-800">0</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
-        <h3 class="font-serif-title text-lg font-bold text-gray-900">1. Registrar Nuevo Usuario</h3>
-        <form onsubmit="handleAddUser(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Nombre completo *</label>
-            <input type="text" id="new-user-name" required placeholder="Ej: Ana Torres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Usuario (login) *</label>
-            <input type="text" id="new-user-username" required placeholder="Ej: anatorres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Contraseña *</label>
-            <input type="text" id="new-user-password" required placeholder="Ej: clave123" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Rol *</label>
-            <select id="new-user-role" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-600">
-              <option value="visitante">Visitante</option>
-              <option value="cliente">Socio</option>
-              <option value="empleado">Empleado</option>
-              <option value="admin">Administrador</option>
-            </select>
-          </div>
           <button type="submit" class="w-full px-4 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
-            + Crear Usuario
+            + Agregar Espacio
           </button>
         </form>
       </div>
 
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div class="p-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 class="font-bold text-gray-900 text-sm sm:text-base">2. Lista y Gestión de Usuarios</h3>
-          <div class="flex flex-wrap gap-2">
-            <input type="text" id="filter-user-search" oninput="renderUsersPanel()" placeholder="Buscar nombre o usuario..." class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-600">
-            <select id="filter-user-role" onchange="renderUsersPanel()" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-600">
-              <option value="ALL">Todos los roles</option>
-              <option value="admin">Administrador</option>
-              <option value="empleado">Empleado</option>
-              <option value="cliente">Socio</option>
-              <option value="visitante">Visitante</option>
-            </select>
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-white text-gray-500 uppercase tracking-wider text-[10px] border-b border-gray-100">
-              <tr>
-                <th class="px-3 py-2.5">Nombre Completo</th>
-                <th class="px-3 py-2.5">Usuario</th>
-                <th class="px-3 py-2.5">Contraseña</th>
-                <th class="px-3 py-2.5">Rol</th>
-                <th class="px-3 py-2.5 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="users-table-body"></tbody>
-          </table>
+      <!-- 4. Tablas Independientes por Pabellón -->
+      <div class="space-y-4">
+        <h2 class="font-serif-title text-xl font-bold text-gray-900">4. Inventario Independiente por Pabellón</h2>
+        <div id="admin-tables-container" class="space-y-5">
+          <!-- Renderizado dinámicamente -->
         </div>
       </div>
     </section>
@@ -1188,6 +1230,7 @@
       phone: '(01) 644-9366',
       color: '#1B4D3E',
       announcement: 'Atención de emergencia 24/7 — Planes de prevención familiar con cuotas sin intereses.',
+      logoImage: '',
       mapBannerImage: '',
       carousel: DEFAULT_CAROUSEL.map(s => ({ ...s })),
       contact: { ...DEFAULT_CONTACT_INFO },
@@ -1545,6 +1588,11 @@
       const footerTitle = document.getElementById('footer-title');
       const phoneEl = document.getElementById('site-phone');
       const heroPhoneLink = document.getElementById('hero-phone-link');
+      const logoEl = document.getElementById('site-logo');
+      const logoPreviewEl = document.getElementById('cfg-logo-preview');
+      const currentLogo = siteConfig.logoImage || '1000055815.png';
+      if (logoEl) logoEl.src = currentLogo;
+      if (logoPreviewEl) logoPreviewEl.src = currentLogo;
       if (titleEl) titleEl.textContent = siteConfig.title;
       if (footerTitle) footerTitle.textContent = siteConfig.title;
       if (phoneEl) phoneEl.textContent = siteConfig.phone;
@@ -1714,18 +1762,51 @@
       showToast('Diseño y contenido actualizados.');
     }
 
-    // ==================== ROLES Y NAVEGACIÓN ====================
-    function toggleMobileMenu(forceState) {
-      const menu = document.getElementById('mobile-menu');
-      if (!menu) return;
-      if (typeof forceState === 'boolean') menu.classList.toggle('hidden', !forceState);
-      else menu.classList.toggle('hidden');
+    function handleLogoUpload(event) {
+      if (currentRole !== 'admin') {
+        event.target.value = '';
+        showToast('Solo el administrador puede cambiar el logo.');
+        return;
+      }
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        siteConfig.logoImage = e.target.result;
+        saveData();
+        applySiteConfig();
+        showToast('Logo de la página actualizado correctamente.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleResetLogo() {
+      if (currentRole !== 'admin') {
+        showToast('Solo el administrador puede restaurar el logo.');
+        return;
+      }
+      siteConfig.logoImage = '';
+      const inputEl = document.getElementById('cfg-logo-input');
+      if (inputEl) inputEl.value = '';
+      saveData();
+      applySiteConfig();
+      showToast('Logo restaurado al valor por defecto.');
     }
 
     function handleContactSubmit(e) {
       e.preventDefault();
       e.target.reset();
       showToast('¡Gracias por escribirnos! Un asesor se pondrá en contacto contigo pronto.');
+    }
+
+    function toggleMobileMenu(forceState) {
+      const menu = document.getElementById('mobile-menu');
+      if (!menu) return;
+      if (typeof forceState === 'boolean') {
+        menu.classList.toggle('hidden', !forceState);
+      } else {
+        menu.classList.toggle('hidden');
+      }
     }
 
     function setRole(role, silent = false) {
@@ -1830,11 +1911,12 @@
       const tbody = document.getElementById('users-table-body');
       if (!tbody) return;
 
-      document.getElementById('stat-users-total').textContent = usersDB.length;
-      document.getElementById('stat-users-admin').textContent = usersDB.filter(u => u.role === 'admin').length;
-      document.getElementById('stat-users-empleado').textContent = usersDB.filter(u => u.role === 'empleado').length;
-      document.getElementById('stat-users-cliente').textContent = usersDB.filter(u => u.role === 'cliente').length;
-      document.getElementById('stat-users-visitante').textContent = usersDB.filter(u => u.role === 'visitante').length;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('stat-users-total', usersDB.length);
+      setTxt('stat-users-admin', usersDB.filter(u => u.role === 'admin').length);
+      setTxt('stat-users-empleado', usersDB.filter(u => u.role === 'empleado').length);
+      setTxt('stat-users-cliente', usersDB.filter(u => u.role === 'cliente').length);
+      setTxt('stat-users-visitante', usersDB.filter(u => u.role === 'visitante').length);
 
       const q = (document.getElementById('filter-user-search')?.value || '').trim().toLowerCase();
       const roleFilter = document.getElementById('filter-user-role')?.value || 'ALL';
@@ -2617,6 +2699,49 @@
       showToast(`Pabellón "${name}" eliminado.`);
     }
 
+    function changePabellonRows(name, delta) {
+      const current = Math.max(1, Math.min(10, Number(pabellonRows[name]) || 4));
+      const next = Math.max(1, Math.min(10, current + delta));
+      if (next === current) {
+        showToast(delta > 0 ? 'Máximo 10 filas permitidas (A - J).' : 'Mínimo 1 fila permitida (Fila A).');
+        return;
+      }
+      pabellonRows[name] = next;
+      saveData();
+      syncRowSelect();
+      updateSuggestedCode();
+      renderAdminTable();
+      showToast(`"${name}" ahora tiene ${next} fila(s) (hasta Fila ${ROW_LETTERS[next - 1]}).`);
+    }
+
+    function renderAdminPabellonesList() {
+      const listEl = document.getElementById('admin-pabellones-list');
+      if (!listEl) return;
+      if (!pabellones.length) {
+        listEl.innerHTML = `<div class="col-span-full text-center py-4 text-gray-400 text-xs border border-dashed border-gray-200 rounded-xl">No hay pabellones registrados.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = pabellones.map(pName => {
+        const rows = Math.max(1, Math.min(10, Number(pabellonRows[pName]) || 4));
+        const count = nichos.filter(n => n.zone === pName).length;
+        const safeName = pName.replace(/'/g, "\\'");
+        const lastLetter = ROW_LETTERS[rows - 1] || 'A';
+        return `
+          <div class="border border-gray-200 rounded-xl p-3 bg-gray-50/70 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold text-gray-900 text-xs sm:text-sm truncate">${pName}</p>
+              <p class="text-[11px] text-gray-500">Filas: <strong>${rows}</strong> (A-${lastLetter}) · Espacios: ${count}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="changePabellonRows('${safeName}', -1)" title="Quitar fila" class="w-7 h-7 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 font-bold text-xs flex items-center justify-center transition">−</button>
+              <button type="button" onclick="changePabellonRows('${safeName}', 1)" title="Aumentar fila" class="px-2 h-7 rounded-lg text-white font-semibold text-[11px] shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">+ Fila</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function handleAddNicho(e) {
       e.preventDefault();
       const code = document.getElementById('new-code').value.trim().toUpperCase();
@@ -2667,7 +2792,9 @@
     }
 
     function renderAdminTable() {
+      renderAdminPabellonesList();
       const container = document.getElementById('admin-tables-container');
+      if (!container) return;
       if (!pabellones.length) {
         container.innerHTML = `<div class="bg-white rounded-xl p-6 text-center text-gray-400 text-sm border border-gray-200">No hay pabellones creados.</div>`;
         return;
@@ -2704,7 +2831,10 @@
                 <h3 class="font-bold text-gray-900 text-sm sm:text-base">${pName}</h3>
                 <p class="text-[11px] text-gray-500">Filas: ${pabellonRows[pName] || 6} · Total: ${items.length} · Disponibles: ${disp} · Ocupados/Reservados: ${ocup}</p>
               </div>
-              <button onclick="deletePabellon('${pName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">Eliminar pabellón</button>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="changePabellonRows('${pName.replace(/'/g, "\\'")}', 1)" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition">+ Aumentar fila</button>
+                <button onclick="deletePabellon('${pName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">Eliminar pabellón</button>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left">
@@ -2853,3 +2983,4 @@
   </script>
 </body>
 </html>
+```
