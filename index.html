@@ -489,8 +489,12 @@
           <div class="pabellon-techo"></div>
           <div class="pabellon-cornisa"></div>
           <div class="pabellon-estructura">
-            <div class="corredor-scroll pb-2">
-              <div id="map-grid" class="space-y-1.5 min-w-max"></div>
+            <div class="flex items-start gap-1">
+              <!-- Columna fija de letras de fila (A, B, C...) fuera del scroll horizontal -->
+              <div id="map-row-labels" class="flex flex-col gap-1.5 shrink-0 pb-2"></div>
+              <div class="corredor-scroll pb-2 flex-1 min-w-0">
+                <div id="map-grid" class="space-y-1.5 min-w-max"></div>
+              </div>
             </div>
           </div>
           <div class="pabellon-vereda"></div>
@@ -1011,7 +1015,19 @@
 
       <!-- 4. Tablas Independientes por Pabellón -->
       <div class="space-y-4">
-        <h2 class="font-serif-title text-xl font-bold text-gray-900">4. Inventario Independiente por Pabellón</h2>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="font-serif-title text-xl font-bold text-gray-900">4. Inventario Independiente por Pabellón</h2>
+          <div class="relative w-full sm:w-80">
+            <input
+              type="text"
+              id="search-admin-pabellon"
+              oninput="renderAdminTable()"
+              placeholder="Buscar pabellón creado..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+          </div>
+        </div>
         <div id="admin-tables-container" class="space-y-5">
           <!-- Renderizado dinámicamente -->
         </div>
@@ -2087,7 +2103,9 @@
       });
 
       const grid = document.getElementById('map-grid');
+      const labelsCol = document.getElementById('map-row-labels');
       if (!filtered.length) {
+        if (labelsCol) labelsCol.innerHTML = '';
         grid.innerHTML = `<div class="text-center py-10 px-6 text-gray-400 text-sm">No hay espacios que coincidan con los filtros en este pabellón.</div>`;
         return;
       }
@@ -2100,6 +2118,12 @@
       });
 
       const sortedRowLetters = Object.keys(rowsMap).sort((a, b) => b.localeCompare(a));
+
+      if (labelsCol) {
+        labelsCol.innerHTML = sortedRowLetters.map(letter => `
+          <div class="w-5 sm:w-7 min-h-[38px] sm:min-h-[82px] shrink-0 bg-slate-700 text-white text-[9px] sm:text-xs font-bold rounded flex items-center justify-center shadow-inner" title="Fila ${letter}">${letter}</div>
+        `).join('');
+      }
 
       grid.innerHTML = sortedRowLetters.map(letter => {
         const rowItems = rowsMap[letter].sort((a, b) => {
@@ -2137,8 +2161,7 @@
 
         return `
           <div class="flex items-stretch gap-1 flex-nowrap">
-            <div class="w-5 sm:w-7 shrink-0 bg-slate-700 text-white text-[9px] sm:text-xs font-bold rounded flex items-center justify-center shadow-inner sticky left-0 z-10" title="Fila ${letter}">${letter}</div>
-            <div class="flex gap-1 flex-nowrap">${cellsHtml}</div>
+            ${cellsHtml}
           </div>
         `;
       }).join('');
@@ -2791,22 +2814,73 @@
       showToast('Espacio eliminado.');
     }
 
+    const ADMIN_ROWS_PER_PAGE = 15;
+    const adminTablePages = {};
+
+    function setAdminTablePage(pName, page) {
+      adminTablePages[pName] = Math.max(1, page);
+      renderAdminTable();
+    }
+
+    function buildAdminPageNumbers(currentPage, totalPages) {
+      if (totalPages <= 6) {
+        return Array.from({ length: totalPages }, (_, i) => i + 1);
+      }
+      const pages = new Set();
+      // Siempre mostrar las primeras 3 y las últimas 3 si estamos en los extremos, o la ventana de 3 páginas
+      if (currentPage <= 3) {
+        pages.add(1); pages.add(2); pages.add(3);
+        pages.add('...');
+        pages.add(totalPages - 2); pages.add(totalPages - 1); pages.add(totalPages);
+      } else if (currentPage >= totalPages - 2) {
+        pages.add(1); pages.add(2); pages.add(3);
+        pages.add('...');
+        pages.add(totalPages - 2); pages.add(totalPages - 1); pages.add(totalPages);
+      } else {
+        pages.add(1);
+        pages.add('...');
+        pages.add(currentPage - 1);
+        pages.add(currentPage);
+        pages.add(currentPage + 1);
+        pages.add('...');
+        pages.add(totalPages);
+      }
+      return Array.from(pages);
+    }
+
     function renderAdminTable() {
       renderAdminPabellonesList();
       const container = document.getElementById('admin-tables-container');
       if (!container) return;
-      if (!pabellones.length) {
-        container.innerHTML = `<div class="bg-white rounded-xl p-6 text-center text-gray-400 text-sm border border-gray-200">No hay pabellones creados.</div>`;
+
+      const query = (document.getElementById('search-admin-pabellon')?.value || '').trim().toLowerCase();
+      const filteredPabellones = query
+        ? pabellones.filter(p => p.toLowerCase().includes(query))
+        : pabellones;
+
+      if (!filteredPabellones.length) {
+        container.innerHTML = `<div class="bg-white rounded-xl p-6 text-center text-gray-400 text-sm border border-gray-200">${query ? `No se encontraron pabellones que coincidan con "${query}".` : 'No hay pabellones creados.'}</div>`;
         return;
       }
 
-      container.innerHTML = pabellones.map(pName => {
-        const items = nichos.filter(n => n.zone === pName);
+      container.innerHTML = filteredPabellones.map(pName => {
+        const items = nichos
+          .filter(n => n.zone === pName)
+          .sort((a, b) => (a.code || '').localeCompare(b.code || '', undefined, { numeric: true, sensitivity: 'base' }));
         const disp = items.filter(n => n.status === 'disponible').length;
         const ocup = items.length - disp;
+        const safeName = pName.replace(/'/g, "\\'");
 
-        const rowsHtml = items.length
-          ? items.map(n => `
+        const totalPages = Math.max(1, Math.ceil(items.length / ADMIN_ROWS_PER_PAGE));
+        let currentPage = adminTablePages[pName] || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+        adminTablePages[pName] = currentPage;
+
+        const startIdx = (currentPage - 1) * ADMIN_ROWS_PER_PAGE;
+        const pageItems = items.slice(startIdx, startIdx + ADMIN_ROWS_PER_PAGE);
+
+        const rowsHtml = pageItems.length
+          ? pageItems.map(n => `
             <tr class="border-t border-gray-100 hover:bg-gray-50">
               <td class="px-3 py-2 font-bold text-gray-900">${n.code}</td>
               <td class="px-3 py-2 text-gray-600">${n.level}</td>
@@ -2824,6 +2898,24 @@
           `).join('')
           : `<tr><td colspan="6" class="px-3 py-4 text-center text-gray-400 text-xs">Sin espacios en este pabellón.</td></tr>`;
 
+        const pageTokens = buildAdminPageNumbers(currentPage, totalPages);
+        const paginationHtml = totalPages > 1 ? `
+          <div class="px-3 sm:px-4 py-3 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+            <span class="text-gray-500 text-center sm:text-left">Mostrando <strong>${startIdx + 1}–${Math.min(startIdx + ADMIN_ROWS_PER_PAGE, items.length)}</strong> de <strong>${items.length}</strong> filas (Hoja ${currentPage} de ${totalPages})</span>
+            <div class="flex flex-wrap items-center justify-center gap-1">
+              <button type="button" onclick="setAdminTablePage('${safeName}', ${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-2 sm:px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition">←</button>
+              ${pageTokens.map(token => {
+                if (token === '...') {
+                  return `<span class="px-1.5 text-gray-400 font-bold select-none">…</span>`;
+                }
+                const active = token === currentPage;
+                return `<button type="button" onclick="setAdminTablePage('${safeName}', ${token})" class="w-7 h-7 rounded-lg text-xs font-semibold transition ${active ? 'text-white shadow-sm' : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-100'}" style="${active ? 'background-color: var(--brand-color);' : ''}">${token}</button>`;
+              }).join('')}
+              <button type="button" onclick="setAdminTablePage('${safeName}', ${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-2 sm:px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition">→</button>
+            </div>
+          </div>
+        ` : '';
+
         return `
           <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
@@ -2832,8 +2924,8 @@
                 <p class="text-[11px] text-gray-500">Filas: ${pabellonRows[pName] || 6} · Total: ${items.length} · Disponibles: ${disp} · Ocupados/Reservados: ${ocup}</p>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="changePabellonRows('${pName.replace(/'/g, "\\'")}', 1)" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition">+ Aumentar fila</button>
-                <button onclick="deletePabellon('${pName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">Eliminar pabellón</button>
+                <button type="button" onclick="changePabellonRows('${safeName}', 1)" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition">+ Aumentar fila</button>
+                <button onclick="deletePabellon('${safeName}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">Eliminar pabellón</button>
               </div>
             </div>
             <div class="overflow-x-auto">
@@ -2851,6 +2943,7 @@
                 <tbody>${rowsHtml}</tbody>
               </table>
             </div>
+            ${paginationHtml}
           </div>
         `;
       }).join('');
@@ -2983,3 +3076,4 @@
   </script>
 </body>
 </html>
+```
