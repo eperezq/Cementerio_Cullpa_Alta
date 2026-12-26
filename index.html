@@ -798,113 +798,46 @@
           </form>
         </div>
       </div>
-    </section>
 
-    <!-- ==================== SECCIÓN: PEDIDOS (24H) ==================== -->
-    <section id="tab-pedidos" class="tab-section hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- Tarjeta de Código QR Grande y Compartir por WhatsApp -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8">
+        <div class="max-w-md mx-auto text-center space-y-4">
           <div>
-            <h2 class="font-serif-title text-xl font-bold text-gray-900">Pedidos y Reservas (Vigencia 24h)</h2>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">Revisa los datos de quien reservó, el tiempo restante y completa el pago para marcar el nicho como ocupado.</p>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-100 mb-2">
+              Comparte nuestra página
+            </span>
+            <h3 class="font-serif-title text-2xl font-bold text-gray-900">Escanea el Código QR</h3>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">
+              Muestra este código QR a familiares y amigos para que abran el portal y el mapa interactivo directamente en su celular.
+            </p>
           </div>
-          <button onclick="checkExpiredReservations(true)" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-medium text-gray-700 transition">🔄 Actualizar tiempos</button>
-        </div>
-        <div id="pedidos-list" class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </section>
 
-    <!-- ==================== SECCIÓN: PANEL USUARIOS (SOLO ADMIN) ==================== -->
-    <section id="tab-usuarios" class="tab-section hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-gray-900">Panel de Usuarios</h2>
-          <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Administra los usuarios, roles y contraseñas del sistema.</p>
-        </div>
-        <span class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">Solo Administrador</span>
-      </div>
+          <div class="inline-block p-4 bg-white rounded-2xl border-2 border-dashed border-emerald-200 shadow-sm">
+            <img
+              id="contact-qr-img"
+              src=""
+              alt="Código QR para compartir la página"
+              class="w-60 h-60 sm:w-72 sm:h-72 mx-auto object-contain rounded-lg"
+            />
+          </div>
 
-      <!-- Resumen por rol -->
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div class="bg-white rounded-xl border border-gray-200 p-4 text-center shadow-sm">
-          <p class="text-[11px] font-semibold text-gray-500 uppercase">Total</p>
-          <p id="stat-users-total" class="text-2xl font-bold text-gray-900 mt-1">0</p>
-        </div>
-        <div class="bg-amber-50 rounded-xl border border-amber-200 p-4 text-center shadow-sm">
-          <p class="text-[11px] font-semibold text-amber-800 uppercase">Admins</p>
-          <p id="stat-users-admin" class="text-2xl font-bold text-amber-900 mt-1">0</p>
-        </div>
-        <div class="bg-sky-50 rounded-xl border border-sky-200 p-4 text-center shadow-sm">
-          <p class="text-[11px] font-semibold text-sky-800 uppercase">Empleados</p>
-          <p id="stat-users-empleado" class="text-2xl font-bold text-sky-900 mt-1">0</p>
-        </div>
-        <div class="bg-emerald-50 rounded-xl border border-emerald-200 p-4 text-center shadow-sm">
-          <p class="text-[11px] font-semibold text-emerald-800 uppercase">Socios</p>
-          <p id="stat-users-cliente" class="text-2xl font-bold text-emerald-900 mt-1">0</p>
-        </div>
-        <div class="bg-gray-50 rounded-xl border border-gray-200 p-4 text-center shadow-sm col-span-2 sm:col-span-1">
-          <p class="text-[11px] font-semibold text-gray-600 uppercase">Visitantes</p>
-          <p id="stat-users-visitante" class="text-2xl font-bold text-gray-800 mt-1">0</p>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
-        <h3 class="font-serif-title text-lg font-bold text-gray-900">1. Registrar Nuevo Usuario</h3>
-        <form onsubmit="handleAddUser(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Nombre completo *</label>
-            <input type="text" id="new-user-name" required placeholder="Ej: Ana Torres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button
+              type="button"
+              onclick="sharePageWhatsApp()"
+              class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2"
+            >
+              <span>📲</span> Compartir link por WhatsApp
+            </button>
+            <button
+              type="button"
+              onclick="copyPageLink()"
+              class="py-3 px-4 rounded-xl border border-gray-300 bg-gray-50 hover:bg-gray-100 text-gray-800 font-semibold text-sm transition flex items-center justify-center gap-2"
+            >
+              <span>📋</span> Copiar link
+            </button>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Usuario (login) *</label>
-            <input type="text" id="new-user-username" required placeholder="Ej: anatorres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Contraseña *</label>
-            <input type="text" id="new-user-password" required placeholder="Ej: clave123" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Rol *</label>
-            <select id="new-user-role" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-600">
-              <option value="visitante">Visitante</option>
-              <option value="cliente">Socio</option>
-              <option value="empleado">Empleado</option>
-              <option value="admin">Administrador</option>
-            </select>
-          </div>
-          <button type="submit" class="w-full px-4 py-2 rounded-lg text-white font-medium text-sm shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
-            + Crear Usuario
-          </button>
-        </form>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div class="p-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 class="font-bold text-gray-900 text-sm sm:text-base">2. Lista y Gestión de Usuarios</h3>
-          <div class="flex flex-wrap gap-2">
-            <input type="text" id="filter-user-search" oninput="renderUsersPanel()" placeholder="Buscar nombre o usuario..." class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-600">
-            <select id="filter-user-role" onchange="renderUsersPanel()" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-600">
-              <option value="ALL">Todos los roles</option>
-              <option value="admin">Administrador</option>
-              <option value="empleado">Empleado</option>
-              <option value="cliente">Socio</option>
-              <option value="visitante">Visitante</option>
-            </select>
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-white text-gray-500 uppercase tracking-wider text-[10px] border-b border-gray-100">
-              <tr>
-                <th class="px-3 py-2.5">Nombre Completo</th>
-                <th class="px-3 py-2.5">Usuario</th>
-                <th class="px-3 py-2.5">Contraseña</th>
-                <th class="px-3 py-2.5">Rol</th>
-                <th class="px-3 py-2.5 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="users-table-body"></tbody>
-          </table>
+          <p id="contact-share-url" class="text-[11px] text-gray-400 break-all"></p>
         </div>
       </div>
     </section>
@@ -1982,6 +1915,41 @@
       showToast('¡Gracias por escribirnos! Un asesor se pondrá en contacto contigo pronto.');
     }
 
+    // ==================== COMPARTIR PÁGINA (QR Y WHATSAPP) ====================
+    function getShareUrl() {
+      return window.location.href;
+    }
+
+    function updateContactQR() {
+      const qrImg = document.getElementById('contact-qr-img');
+      const urlText = document.getElementById('contact-share-url');
+      const url = getShareUrl();
+      if (qrImg) {
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(url)}`;
+      }
+      if (urlText) {
+        urlText.textContent = url;
+      }
+    }
+
+    function sharePageWhatsApp() {
+      const url = getShareUrl();
+      const title = siteConfig.title || 'Esperanza Eterna';
+      const text = `Te comparto la página y el mapa interactivo de nichos de *${title}*:\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function copyPageLink() {
+      const url = getShareUrl();
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('¡Enlace copiado al portapapeles!');
+    }
+
     function toggleMobileMenu(forceState) {
       const menu = document.getElementById('mobile-menu');
       if (!menu) return;
@@ -2087,6 +2055,7 @@
       if (tabId === 'usuarios') renderUsersPanel();
       if (tabId === 'diseno') renderDesignPanel();
       if (tabId === 'admin') renderAdminTable();
+      if (tabId === 'contacto') updateContactQR();
     }
 
     // ==================== PANEL DE USUARIOS (SOLO ADMIN) ====================
@@ -3200,6 +3169,7 @@
       setRole(currentRole, true);
       renderMap();
       updatePedidosBadge();
+      updateContactQR();
       resetCarouselTimer();
       setInterval(() => checkExpiredReservations(), 60000);
     });
@@ -3289,4 +3259,3 @@
   </script>
 </body>
 </html>
-```
