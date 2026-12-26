@@ -111,6 +111,15 @@
       scroll-snap-align: start;
     }
   </style>
+  <script>
+    // Aplicar el color guardado antes de renderizar la página (evita parpadeo del verde anterior)
+    try {
+      const cachedCfg = JSON.parse(localStorage.getItem('ee_config'));
+      if (cachedCfg && cachedCfg.color) {
+        document.documentElement.style.setProperty('--brand-color', cachedCfg.color);
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -121,9 +130,9 @@
       <button onclick="switchTab('inicio')" class="flex items-center gap-2.5 text-left shrink-0">
         <img
           id="site-logo"
-          src="1000055815.png"
+          src=""
           alt="Logo Cementerio Cullpa Alta"
-          class="w-11 h-11 rounded-full object-cover shadow-sm border-2 border-amber-300/80 bg-black shrink-0"
+          class="w-11 h-11 rounded-full object-cover shadow-sm border-2 border-amber-300/80 bg-black shrink-0 opacity-0 transition-opacity duration-200"
         />
         <div>
           <h1 id="site-title" class="font-serif-title font-bold text-base sm:text-xl leading-tight text-gray-900">Esperanza Eterna</h1>
@@ -1607,7 +1616,11 @@
       const logoEl = document.getElementById('site-logo');
       const logoPreviewEl = document.getElementById('cfg-logo-preview');
       const currentLogo = siteConfig.logoImage || '1000055815.png';
-      if (logoEl) logoEl.src = currentLogo;
+      if (logoEl) {
+        logoEl.src = currentLogo;
+        logoEl.classList.remove('opacity-0');
+        logoEl.classList.add('opacity-100');
+      }
       if (logoPreviewEl) logoPreviewEl.src = currentLogo;
       if (titleEl) titleEl.textContent = siteConfig.title;
       if (footerTitle) footerTitle.textContent = siteConfig.title;
@@ -3076,3 +3089,4 @@
   </script>
 </body>
 </html>
+```
