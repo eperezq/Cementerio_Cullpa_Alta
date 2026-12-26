@@ -2292,13 +2292,30 @@
 
       const sortedRowLetters = Object.keys(rowsMap).sort((a, b) => b.localeCompare(a));
 
+      // Calcular el número máximo de columnas en este pabellón
+      let maxCols = 0;
+      sortedRowLetters.forEach(letter => {
+        if (rowsMap[letter].length > maxCols) {
+          maxCols = rowsMap[letter].length;
+        }
+      });
+
       if (labelsCol) {
-        labelsCol.innerHTML = sortedRowLetters.map(letter => `
+        const cornerSpacer = `<div class="w-5 sm:w-7 h-5 sm:h-6 shrink-0" aria-hidden="true"></div>`;
+        labelsCol.innerHTML = cornerSpacer + sortedRowLetters.map(letter => `
           <div class="w-5 sm:w-7 min-h-[38px] sm:min-h-[82px] shrink-0 bg-slate-700 text-white text-[9px] sm:text-xs font-bold rounded flex items-center justify-center shadow-inner" title="Fila ${letter}">${letter}</div>
         `).join('');
       }
 
-      grid.innerHTML = sortedRowLetters.map(letter => {
+      const colNumbersHeader = `
+        <div class="flex items-center gap-1 flex-nowrap">
+          ${Array.from({ length: maxCols }, (_, i) => `
+            <div class="w-[46px] sm:w-[96px] h-5 sm:h-6 shrink-0 bg-slate-700 text-white text-[9px] sm:text-xs font-bold rounded flex items-center justify-center shadow-inner" title="Columna ${i + 1}">${i + 1}</div>
+          `).join('')}
+        </div>
+      `;
+
+      grid.innerHTML = colNumbersHeader + sortedRowLetters.map(letter => {
         const rowItems = rowsMap[letter].sort((a, b) => {
           const numA = parseInt((a.code.match(/\d+$/) || ['0'])[0], 10);
           const numB = parseInt((b.code.match(/\d+$/) || ['0'])[0], 10);
