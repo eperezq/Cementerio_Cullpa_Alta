@@ -2343,7 +2343,7 @@
               </div>
               <div>
                 <p class="hidden sm:block text-[10px] opacity-80 leading-tight">${n.type}</p>
-                <p class="text-[7px] sm:text-xs font-bold leading-tight mt-0.5 truncate">S/${Number(n.price).toLocaleString()}</p>
+                ${(n.status === 'ocupado' && (currentRole === 'visitante' || currentRole === 'cliente')) ? '' : `<p class="text-[7px] sm:text-xs font-bold leading-tight mt-0.5 truncate">S/${Number(n.price).toLocaleString()}</p>`}
               </div>
             </button>
           `;
@@ -2418,10 +2418,12 @@
             </div>
           </div>
 
+          ${(n.status === 'ocupado' && (currentRole === 'visitante' || currentRole === 'cliente')) ? '' : `
           <div class="border-t border-gray-100 pt-3 flex items-baseline justify-between">
             <span class="text-xs text-gray-500">Precio total</span>
             <span class="text-2xl font-bold text-gray-900">S/ ${Number(n.price).toLocaleString()}</span>
           </div>
+          `}
 
           ${actionHtml}
         </div>
