@@ -1,4 +1,4 @@
-diseño
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -550,26 +550,149 @@ diseño
       </div>
     </section>
 
-    <!-- ==================== SECCIÓN: NOSOTROS ==================== -->
-    <section id="tab-nosotros" class="tab-section hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-10 space-y-4">
-        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800">Nuestra Historia</span>
-        <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900">Un camposanto diseñado para el descanso eterno en paz</h2>
-        <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
-          Somos un camposanto ecológico comprometido con brindar acompañamiento respetuoso, transparente y digno a las familias. Nuestros pabellones y jardines han sido concebidos para ofrecer serenidad, mantenimiento permanente y facilidad de gestión digital desde cualquier lugar.
-        </p>
-        <div class="grid sm:grid-cols-3 gap-4 pt-4">
-          <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
-            <h3 class="font-serif-title font-bold text-gray-900 mb-1">Misión</h3>
-            <p class="text-xs sm:text-sm text-gray-600">Acompañar a las familias con espacios de paz, calidez humana y procesos simples.</p>
+    <!-- ==================== SECCIÓN: NOSOTROS (Inspirado en Esperanza Eterna / ¿Quiénes somos?) ==================== -->
+    <section id="tab-nosotros" class="tab-section hidden space-y-8">
+      <!-- 1. Hero Banner con Imagen -->
+      <div class="relative rounded-2xl overflow-hidden shadow-lg min-h-[260px] sm:min-h-[340px] flex items-center justify-center text-center text-white">
+        <img
+          src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1600&q=80"
+          onerror="this.src='https://placehold.co/1600x600/1B4D3E/FFFFFF?text=Quienes+Somos'"
+          alt="Jardines y naturaleza del camposanto"
+          class="absolute inset-0 w-full h-full object-cover"
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/45 to-black/65"></div>
+        <div class="relative z-10 max-w-3xl px-6 py-10 space-y-3">
+          <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-400/20 text-amber-200 border border-amber-300/40">
+            ¿Quiénes somos?
+          </span>
+          <h2 class="font-serif-title text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight drop-shadow">
+            Un camposanto ecológico diseñado para el descanso eterno en paz
+          </h2>
+          <p class="text-sm sm:text-base text-white/90 max-w-2xl mx-auto leading-relaxed">
+            Acompañamos a las familias con respeto, empatía y espacios rodeados de naturaleza que honran la memoria de sus seres queridos.
+          </p>
+        </div>
+      </div>
+
+      <!-- 2. Nuestra Historia (Imagen + Texto) -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden grid lg:grid-cols-2 items-center">
+        <div class="p-6 sm:p-10 space-y-4">
+          <p class="text-xs font-bold uppercase tracking-widest text-amber-700">Nuestra Historia</p>
+          <h3 class="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900">
+            Comprometidos con la tranquilidad de las familias
+          </h3>
+          <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+            Nacimos con el propósito de ofrecer un lugar digno, sereno y ecológico donde cada familia pueda despedir y recordar a sus seres queridos en un ambiente de paz y armonía con la naturaleza.
+          </p>
+          <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+            Nuestros pabellones, mausoleos y jardines cuentan con mantenimiento permanente, atención cercana y herramientas digitales que permiten consultar la disponibilidad de espacios en cualquier momento.
+          </p>
+          <div class="grid grid-cols-3 gap-3 pt-3 border-t border-gray-100">
+            <div>
+              <p class="font-serif-title text-2xl font-bold text-emerald-800">24/7</p>
+              <p class="text-[11px] text-gray-500">Atención continua</p>
+            </div>
+            <div>
+              <p class="font-serif-title text-2xl font-bold text-emerald-800">100%</p>
+              <p class="text-[11px] text-gray-500">Cuidado ecológico</p>
+            </div>
+            <div>
+              <p class="font-serif-title text-2xl font-bold text-emerald-800">+10</p>
+              <p class="text-[11px] text-gray-500">Años de servicio</p>
+            </div>
           </div>
-          <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
-            <h3 class="font-serif-title font-bold text-gray-900 mb-1">Visión</h3>
-            <p class="text-xs sm:text-sm text-gray-600">Ser el camposanto referente por su cuidado ecológico, orden arquitectónico y servicio digital.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
-            <h3 class="font-serif-title font-bold text-gray-900 mb-1">Valores</h3>
-            <p class="text-xs sm:text-sm text-gray-600">Respeto, empatía, transparencia y compromiso con la memoria de tus seres queridos.</p>
+        </div>
+        <div class="h-64 sm:h-80 lg:h-full w-full overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80"
+            onerror="this.src='https://placehold.co/1000x700/1B4D3E/FFFFFF?text=Nuestra+Historia'"
+            alt="Senderos ecológicos del camposanto"
+            class="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+
+      <!-- 3. Misión, Visión y Valores -->
+      <div class="space-y-4">
+        <div class="text-center max-w-2xl mx-auto">
+          <p class="text-xs font-bold uppercase tracking-widest text-amber-700">Nuestro Propósito</p>
+          <h3 class="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900">Misión, Visión y Valores</h3>
+        </div>
+        <div class="grid md:grid-cols-3 gap-5">
+          <article class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition">
+            <img
+              src="https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=800&q=80"
+              alt="Misión"
+              class="w-full h-40 object-cover"
+            />
+            <div class="p-6 space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center text-xl">🕊️</div>
+              <h4 class="font-serif-title font-bold text-xl text-gray-900">Misión</h4>
+              <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Acompañar a las familias en los momentos más difíciles, brindando espacios de paz, calidez humana y procesos simples y transparentes.
+              </p>
+            </div>
+          </article>
+
+          <article class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition">
+            <img
+              src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=800&q=80"
+              alt="Visión"
+              class="w-full h-40 object-cover"
+            />
+            <div class="p-6 space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl">🌿</div>
+              <h4 class="font-serif-title font-bold text-xl text-gray-900">Visión</h4>
+              <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Ser el camposanto referente por su cuidado ecológico, orden arquitectónico, excelencia en servicio y gestión digital moderna.
+              </p>
+            </div>
+          </article>
+
+          <article class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition">
+            <img
+              src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80"
+              alt="Valores"
+              class="w-full h-40 object-cover"
+            />
+            <div class="p-6 space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-800 flex items-center justify-center text-xl">🤝</div>
+              <h4 class="font-serif-title font-bold text-xl text-gray-900">Valores</h4>
+              <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Respeto, empatía, transparencia y compromiso permanente con la memoria de tus seres queridos y el cuidado del medio ambiente.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- 4. Bloque de Compromiso / Call to Action con Imagen -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden grid md:grid-cols-2 items-center">
+        <div class="h-56 md:h-full w-full overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1465146344425-f00d5f5c7807?auto=format&fit=crop&w=1000&q=80"
+            onerror="this.src='https://placehold.co/1000x600/E5E7EB/1F2937?text=Compromiso+Familiar'"
+            alt="Naturaleza y tranquilidad"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div class="p-6 sm:p-10 space-y-4">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800">
+            Prevenir hoy es cuidar para siempre
+          </span>
+          <h3 class="font-serif-title text-2xl font-bold text-gray-900">
+            Estamos aquí para orientarte en cada paso
+          </h3>
+          <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+            Conoce la ubicación exacta de nuestros pabellones, mausoleos y zonas de sepultura en tierra desde nuestro mapa interactivo, o comunícate directamente con nuestro equipo de atención.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button onclick="switchTab('mapa')" class="px-5 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition" style="background-color: var(--brand-color);">
+              Explorar Mapa de Nichos
+            </button>
+            <button onclick="switchTab('contacto')" class="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs sm:text-sm font-semibold hover:bg-gray-50 transition">
+              Contáctanos
+            </button>
           </div>
         </div>
       </div>
@@ -1124,6 +1247,27 @@ diseño
   <!-- Notificación Toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg"></div>
 
+  <!-- Modal de Confirmación de Eliminación -->
+  <div id="confirm-delete-modal" class="hidden fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xl shrink-0">⚠️</div>
+        <div>
+          <h3 id="confirm-delete-title" class="font-serif-title text-lg font-bold text-gray-900">¿Confirmar eliminación?</h3>
+          <p id="confirm-delete-message" class="text-xs sm:text-sm text-gray-600 mt-1">Esta acción no se puede deshacer.</p>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="closeConfirmDeleteModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+          Cancelar
+        </button>
+        <button type="button" onclick="executeConfirmDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition">
+          Sí, eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Confirmar Pago -->
   <div id="confirm-payment-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -1629,6 +1773,33 @@ diseño
       toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
     }
 
+    // ==================== MODAL DE CONFIRMACIÓN DE ELIMINACIÓN ====================
+    let pendingDeleteCallback = null;
+
+    function openConfirmDeleteModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-delete-modal');
+      const titleEl = document.getElementById('confirm-delete-title');
+      const msgEl = document.getElementById('confirm-delete-message');
+      if (!modal || !titleEl || !msgEl) return;
+
+      titleEl.textContent = title || '¿Confirmar eliminación?';
+      msgEl.textContent = message || 'Esta acción no se puede deshacer.';
+      pendingDeleteCallback = onConfirm;
+      modal.classList.remove('hidden');
+    }
+
+    function closeConfirmDeleteModal() {
+      const modal = document.getElementById('confirm-delete-modal');
+      if (modal) modal.classList.add('hidden');
+      pendingDeleteCallback = null;
+    }
+
+    function executeConfirmDelete() {
+      const cb = pendingDeleteCallback;
+      closeConfirmDeleteModal();
+      if (typeof cb === 'function') cb();
+    }
+
     const MAP_ZONES_DATA = {
       P1: { code: 'P1', name: 'Pabellón', desc: 'Pabellón de nichos — Nuestro Cementerio Cullpa Alta.', color: '#0B6B3A' },
       M1: { code: 'M1', name: 'Mausoleo', desc: 'Área de mausoleos familiares — Nuestro Cementerio Cullpa Alta.', color: '#1E8A45' },
@@ -1749,12 +1920,18 @@ diseño
         showToast('Solo el administrador puede eliminar esta imagen.');
         return;
       }
-      siteConfig.mapBannerImage = '';
-      const inputEl = document.getElementById('map-banner-input');
-      if (inputEl) inputEl.value = '';
-      saveData();
-      renderMapBanner();
-      showToast('Imagen del mapa de pabellones eliminada.');
+      openConfirmDeleteModal(
+        'Eliminar imagen del mapa',
+        '¿Estás seguro de que deseas eliminar la imagen del plano general de pabellones?',
+        () => {
+          siteConfig.mapBannerImage = '';
+          const inputEl = document.getElementById('map-banner-input');
+          if (inputEl) inputEl.value = '';
+          saveData();
+          renderMapBanner();
+          showToast('Imagen del mapa de pabellones eliminada.');
+        }
+      );
     }
 
     function handleSaveSiteConfig(e) {
@@ -2046,10 +2223,16 @@ diseño
         showToast('No puedes eliminar tu propia sesión activa.');
         return;
       }
-      usersDB = usersDB.filter(item => item.id !== userId);
-      saveUsersDB();
-      renderUsersPanel();
-      showToast(`Usuario "${u.username}" eliminado.`);
+      openConfirmDeleteModal(
+        'Eliminar usuario',
+        `¿Estás seguro de que deseas eliminar al usuario "${u.username}" (${u.name})? Esta acción no se puede deshacer.`,
+        () => {
+          usersDB = usersDB.filter(item => item.id !== userId);
+          saveUsersDB();
+          renderUsersPanel();
+          showToast(`Usuario "${u.username}" eliminado.`);
+        }
+      );
     }
 
     // ==================== MAPA DE NICHOS ====================
@@ -2257,12 +2440,18 @@ diseño
       if (!selectedNichoId) return;
       const n = nichos.find(item => item.id === selectedNichoId);
       if (n && n.image) {
-        n.image = '';
-        const inputEl = document.getElementById('detail-image-input');
-        if (inputEl) inputEl.value = '';
-        saveData();
-        selectNicho(selectedNichoId);
-        showToast('Fotografía eliminada del nicho.');
+        openConfirmDeleteModal(
+          'Eliminar fotografía',
+          `¿Estás seguro de que deseas eliminar la fotografía del espacio ${n.code}?`,
+          () => {
+            n.image = '';
+            const inputEl = document.getElementById('detail-image-input');
+            if (inputEl) inputEl.value = '';
+            saveData();
+            selectNicho(selectedNichoId);
+            showToast('Fotografía eliminada del nicho.');
+          }
+        );
       }
     }
 
@@ -2702,14 +2891,21 @@ diseño
     }
 
     function deletePabellon(name) {
-      pabellones = pabellones.filter(p => p !== name);
-      delete pabellonRows[name];
-      nichos = nichos.filter(n => n.zone !== name);
-      if (activeZone === name) activeZone = pabellones[0] || '';
-      saveData();
-      applySiteConfig();
-      renderAdminTable();
-      showToast(`Pabellón "${name}" eliminado.`);
+      const count = nichos.filter(n => n.zone === name).length;
+      openConfirmDeleteModal(
+        'Eliminar pabellón',
+        `¿Estás seguro de que deseas eliminar "${name}" y sus ${count} espacio(s) registrados? Esta acción no se puede deshacer.`,
+        () => {
+          pabellones = pabellones.filter(p => p !== name);
+          delete pabellonRows[name];
+          nichos = nichos.filter(n => n.zone !== name);
+          if (activeZone === name) activeZone = pabellones[0] || '';
+          saveData();
+          applySiteConfig();
+          renderAdminTable();
+          showToast(`Pabellón "${name}" eliminado.`);
+        }
+      );
     }
 
     function changePabellonRows(name, delta) {
@@ -2796,12 +2992,20 @@ diseño
     }
 
     function deleteNicho(id) {
-      nichos = nichos.filter(n => n.id !== id);
-      if (selectedNichoId === id) selectedNichoId = null;
-      saveData();
-      applySiteConfig();
-      renderAdminTable();
-      showToast('Espacio eliminado.');
+      const n = nichos.find(item => item.id === id);
+      if (!n) return;
+      openConfirmDeleteModal(
+        'Eliminar espacio',
+        `¿Estás seguro de que deseas eliminar el espacio ${n.code} (${n.zone})? Esta acción no se puede deshacer.`,
+        () => {
+          nichos = nichos.filter(item => item.id !== id);
+          if (selectedNichoId === id) selectedNichoId = null;
+          saveData();
+          applySiteConfig();
+          renderAdminTable();
+          showToast(`Espacio ${n.code} eliminado.`);
+        }
+      );
     }
 
     const ADMIN_ROWS_PER_PAGE = 15;
